@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CFO of Your Own Life — Interactive Course</title>
+<title>Jacinta — CFO of Your Own Life</title>
 <style>
 :root{
   --bg:#f7f6f2; --panel:#ffffff; --ink:#1f2a24; --muted:#6b7a72;
@@ -146,6 +146,7 @@ pre.code{background:#14251e;color:#d9e6df;border-radius:10px;padding:16px;font-s
 const KEY='cfoCourse.v1';
 let S; try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S.answers=S.answers||{}; S.quiz=S.quiz||{}; S.checks=S.checks||{}; S.done=S.done||{}; S.synced=S.synced||{};
+if(!S.name)S.name='Jacinta';
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 const CH=[]; // chapters pushed by data scripts below
 let cur=0;
@@ -173,7 +174,7 @@ function chProgress(i){
 function totalProgress(){let a=0;CH.forEach((c,i)=>a+=chProgress(i));return a/CH.length}
 function renderNav(){
   const n=$('#side');
-  let h=`<div class="logo"><h1>💼 CFO of Your Own Life</h1><div class="sub">A financial journey · Singapore edition</div></div>`;
+  let h=`<div class="logo"><h1>💼 CFO of Your Own Life</h1><div class="sub">Jacinta&#39;s financial journey · Singapore edition</div></div>`;
   CH.forEach((c,i)=>{
     const p=chProgress(i), done=p>=1;
     h+=`<div class="navitem ${i===cur?'active':''} ${done?'done':''}" onclick="go(${i})"><div class="num"><span>${c.n}</span></div><div>${esc(c.short)}</div></div>`;
@@ -288,7 +289,7 @@ function openSettings(missing){
   m.innerHTML=`<h3>⚙ Google Sheet connection</h3>
   ${missing?'<p style="color:var(--bad);font-weight:600">You haven\'t connected your Google Sheet yet. Chapter 0 walks you through it (about 5 minutes).</p>':''}
   <p>Paste the <b>Web App URL</b> you got at the end of Chapter 0, Step 4 (it starts with <code>https://script.google.com/macros/…</code>).</p>
-  <div class="field"><label>Your name (appears in your sheet)</label><input class="txt" id="setName" value="${esc(S.name||'')}" placeholder="e.g. Sarah"></div><br>
+  <div class="field"><label>Your name (appears in your sheet)</label><input class="txt" id="setName" value="${esc(S.name||'')}" placeholder="Jacinta"></div><br>
   <div class="field"><label>Apps Script Web App URL</label><input class="txt" id="setUrl" value="${esc(S.scriptUrl||'')}" placeholder="https://script.google.com/macros/s/…/exec"></div><br>
   <button class="btn" onclick="saveSettings()">Save & send test row</button>
   <button class="btn ghost" onclick="$('#overlay').classList.remove('show')">Close</button>
@@ -348,8 +349,8 @@ CH.push({
 
     // ── 1. Welcome ────────────────────────────────────────────────────────
     { t: 'text', h:
-      '<h3>Welcome to the boardroom</h3>' +
-      '<p>Here is the idea behind this entire course: you are already running a company. It has revenue (your allowance, your internship pay, your future salary), expenses (bubble tea, Grab rides, tuition), assets, liabilities, and exactly one shareholder — you. Call it <strong>You, Inc.</strong> Most people run this company with no accounts, no records, and no plan. Over the next eight chapters, you are going to take the job seriously and become its Chief Financial Officer.</p>' +
+      '<h3>Welcome to the boardroom, Jacinta</h3>' +
+      '<p>This course was built for exactly one person — you. Here is the idea behind it: you are already running a company. It has revenue (your allowance, your internship pay, your future salary), expenses (bubble tea, Grab rides, tuition), assets, liabilities, and exactly one shareholder — you. Call it <strong>You, Inc.</strong> Most people run this company with no accounts, no records, and no plan. Over the next eight chapters, you are going to take the job seriously and become its Chief Financial Officer.</p>' +
       '<p>A real CFO does not just <em>learn</em> about finance — she keeps books. So this course is built around two tools working together:</p>' +
       '<ul>' +
       '<li><strong>This course page</strong> — where you learn, run the numbers, take quizzes, and answer questions. Think of it as your CFO training programme.</li>' +
@@ -365,7 +366,7 @@ CH.push({
       intro: '<p>Do this now, in another tab. It takes two minutes and everything else in the course depends on it.</p>',
       items: [
         { txt: 'Open sheets.new in a new browser tab', sub: 'Make sure you are logged into the Google account you want to keep for the long term — this sheet is meant to outlive university.' },
-        { txt: 'Name the spreadsheet “My CFO Dashboard — [Your Name]”', sub: 'Click “Untitled spreadsheet” at the top left and type it in.' },
+        { txt: 'Name the spreadsheet “My CFO Dashboard — Jacinta”', sub: 'Click “Untitled spreadsheet” at the top left and type it in.' },
         { txt: 'Rename the first tab to “Course Log”', sub: 'Double-click the tab at the bottom (it says “Sheet1”) and rename it. Spelling matters — the connection code looks for this exact name.' }
       ]
     },
@@ -1512,7 +1513,7 @@ why:'An IPS is a pre-commitment device. It moves decisions from the worst moment
 {t:'text', h:
 '<p>And that’s the presentation. The board — every future version of you — votes to approve.</p>'+
 '<p>Eight chapters ago, money was something that happened <i>to</i> you: it arrived, it vanished, it worried you at 2am. Now you have a balance sheet, a cash-flow engine, a reserve, a philosophy you can defend, a machine that invests while you sleep, and a written constitution that protects it all from your worst days. That is not “being good with money.” That is <b>running a company</b> — and the company is your life.</p>'+
-'<p>You’re no longer a student of money. You’re the CFO. The Google Sheet is your boardroom; the first Sunday of each month is the job. Thirty minutes, a cup of tea, update the columns, read the numbers, keep the streak alive. Do that quietly for a couple of decades and the compounding — of money, and of the discipline itself — does the rest.</p>'+
+'<p>Jacinta — you’re no longer a student of money. You’re the CFO. The Google Sheet is your boardroom; the first Sunday of each month is the job. Thirty minutes, a cup of tea, update the columns, read the numbers, keep the streak alive. Do that quietly for a couple of decades and the compounding — of money, and of the discipline itself — does the rest.</p>'+
 '<div class="callout gold"><div class="ct">ONE LAST ACTION</div>Click <b>“Send to my Google Sheet”</b> one final time so every IPS section and reflection from this course lands in your sheet — then open the CFO Dashboard and put the first month’s numbers in column B. The course ends here. The board meetings don’t.</div>'+
 '<p>It has been a privilege to sit in on your first board meetings. Now go run the company. 🎓</p>'
 },
