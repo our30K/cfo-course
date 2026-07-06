@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFO of Your Own Life — Interactive Course</title>
+<style>
+:root{
+  --bg:#f7f6f2; --panel:#ffffff; --ink:#1f2a24; --muted:#6b7a72;
+  --brand:#0f6b4f; --brand2:#0d5941; --gold:#c9a227; --line:#e5e2d9;
+  --ok:#0f6b4f; --bad:#b3402f; --soft:#eef3ef; --softgold:#faf5e4;
+  --radius:14px; --shadow:0 1px 3px rgba(31,42,36,.08),0 8px 24px rgba(31,42,36,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px}
+#app{display:flex;min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+#side{width:280px;flex-shrink:0;background:#14251e;color:#e8ede9;padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+#side .logo{padding:0 22px 18px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:14px}
+#side .logo h1{font-size:17px;font-weight:700;letter-spacing:.2px;color:#fff}
+#side .logo .sub{font-size:12px;color:#9db3a8;margin-top:3px}
+.navitem{display:flex;align-items:center;gap:10px;padding:9px 22px;cursor:pointer;font-size:13.5px;color:#c3d1c9;border-left:3px solid transparent;transition:background .15s}
+.navitem:hover{background:rgba(255,255,255,.05)}
+.navitem.active{background:rgba(255,255,255,.08);border-left-color:var(--gold);color:#fff}
+.navitem .num{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.navitem.done .num{background:var(--gold);color:#14251e}
+.navitem.done .num::after{content:'✓'}
+.navitem.done .num span{display:none}
+#side .foot{padding:16px 22px;font-size:11.5px;color:#7e948a;border-top:1px solid rgba(255,255,255,.09);margin-top:14px}
+#side .prog{height:6px;background:rgba(255,255,255,.12);border-radius:3px;margin:8px 0 6px;overflow:hidden}
+#side .prog>div{height:100%;background:var(--gold);border-radius:3px;transition:width .4s}
+#menuBtn{display:none;position:fixed;top:14px;left:14px;z-index:60;background:#14251e;color:#fff;border:none;border-radius:10px;padding:9px 13px;font-size:15px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* ---------- Main ---------- */
+#main{flex:1;min-width:0;padding:42px 5vw 90px;max-width:860px;margin:0 auto}
+.kicker{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+h2.chtitle{font-size:30px;line-height:1.25;font-weight:800;margin-bottom:6px}
+.chsub{color:var(--muted);font-size:15.5px;margin-bottom:28px}
+.prose{margin:18px 0}
+.prose h3{font-size:19px;margin:26px 0 10px;font-weight:700}
+.prose h4{font-size:16px;margin:18px 0 8px;font-weight:700}
+.prose p{margin:10px 0}
+.prose ul,.prose ol{margin:10px 0 10px 22px}
+.prose li{margin:5px 0}
+.prose strong{font-weight:700}
+.prose em{color:var(--brand2)}
+.prose table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+.prose th{background:var(--soft);text-align:left;padding:8px 10px;border:1px solid var(--line);font-weight:700}
+.prose td{padding:8px 10px;border:1px solid var(--line);vertical-align:top}
+.callout{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:16px 0;font-size:15px}
+.callout.gold{background:var(--softgold);border-left-color:var(--gold)}
+.callout .ct{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;color:var(--brand2)}
+.callout.gold .ct{color:#8a6d12}
+.sgd{white-space:nowrap}
+
+/* ---------- Cards / widgets ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:22px 0}
+.card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+.tag.quiz{background:#e8f0fb;color:#2b5ea7}
+.tag.reflect{background:var(--softgold);color:#8a6d12}
+.tag.calc{background:#ece8f7;color:#5b41a5}
+.tag.board{background:#fbe9e4;color:#a04430}
+.tag.task{background:var(--soft);color:var(--brand2)}
+.qq{font-weight:700;font-size:16px;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;margin:7px 0;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--ink);transition:border-color .15s}
+.opt:hover{border-color:var(--brand)}
+.opt.correct{border-color:var(--ok);background:#e9f4ee;font-weight:600}
+.opt.wrong{border-color:var(--bad);background:#faeae6}
+.opt:disabled{cursor:default;opacity:.85}
+.why{margin-top:10px;font-size:14px;background:var(--soft);border-radius:10px;padding:11px 14px;display:none}
+.why.show{display:block}
+textarea.ref{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-family:inherit;font-size:14.5px;line-height:1.6;resize:vertical;background:#fffdf8;color:var(--ink)}
+textarea.ref:focus{outline:none;border-color:var(--gold)}
+.reflabel{font-weight:700;font-size:15px;margin-bottom:8px}
+.refhint{font-size:13px;color:var(--muted);margin-bottom:8px}
+.saved{font-size:12px;color:var(--brand);margin-top:5px;opacity:0;transition:opacity .3s}
+.saved.show{opacity:1}
+.btn{background:var(--brand);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.small{padding:7px 14px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+input.num,input.txt,select.sel{border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink);width:100%}
+input.num:focus,input.txt:focus,select.sel:focus{outline:none;border-color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.bignum{font-size:26px;font-weight:800;color:var(--brand)}
+.result{background:var(--soft);border-radius:10px;padding:16px;margin-top:14px}
+.result .rrow{display:flex;justify-content:space-between;padding:4px 0;font-size:14.5px}
+.result .rrow b{font-weight:700}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.slrow{margin:12px 0}
+.slrow .sl-head{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.checkline:last-child{border-bottom:none}
+.checkline input{width:18px;height:18px;margin-top:3px;accent-color:var(--brand);flex-shrink:0;cursor:pointer}
+.checkline .cl-txt{font-size:14.5px}
+.checkline .cl-sub{font-size:13px;color:var(--muted);margin-top:2px}
+details.steps{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#fffdf8}
+details.steps summary{padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer;color:var(--brand2)}
+details.steps .inner{padding:2px 16px 14px;font-size:14px}
+pre.code{background:#14251e;color:#d9e6df;border-radius:10px;padding:16px;font-size:12.5px;overflow-x:auto;line-height:1.5;margin:10px 0;font-family:'SF Mono',Menlo,Consolas,monospace;white-space:pre}
+.copybar{display:flex;justify-content:flex-end;margin-top:-4px}
+
+/* ---------- Chapter footer ---------- */
+.chfoot{margin-top:44px;border-top:2px solid var(--line);padding-top:24px}
+.syncbox{background:var(--panel);border:1.5px solid var(--gold);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.syncbox h4{font-size:16px;margin-bottom:6px}
+.syncbox p{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.syncmsg{font-size:13.5px;margin-top:10px;font-weight:600}
+.navbtns{display:flex;justify-content:space-between;margin-top:26px;gap:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#14251e;color:#fff;padding:12px 22px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .3s;z-index:99}
+.toast.show{opacity:1}
+
+/* ---------- Modal ---------- */
+#overlay{position:fixed;inset:0;background:rgba(20,37,30,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+#overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:28px;max-height:85vh;overflow-y:auto}
+.modal h3{margin-bottom:10px;font-size:20px}
+.modal p{font-size:14.5px;color:var(--muted);margin-bottom:14px}
+
+@media(max-width:900px){
+  #side{position:fixed;left:-290px;z-index:50;transition:left .25s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  #side.open{left:0}
+  #menuBtn{display:block}
+  #main{padding:70px 5vw 90px}
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<button id="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+<div id="app">
+  <nav id="side"></nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div id="overlay"><div class="modal" id="modalBox"></div></div>
+
+<script>
+/* ================= STATE ================= */
+const KEY='cfoCourse.v1';
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.answers=S.answers||{}; S.quiz=S.quiz||{}; S.checks=S.checks||{}; S.done=S.done||{}; S.synced=S.synced||{};
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const CH=[]; // chapters pushed by data scripts below
+let cur=0;
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt=n=>'S$'+(Math.round(n)).toLocaleString('en-SG');
+const fmt2=n=>'S$'+n.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),2600)}
+function copyText(txt,msg){navigator.clipboard.writeText(txt).then(()=>toast(msg||'Copied to clipboard')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(msg||'Copied')})}
+
+/* ================= NAV ================= */
+function chProgress(i){
+  const c=CH[i]; let need=0,got=0;
+  c.blocks.forEach((b,bi)=>{
+    const id=i+'.'+bi;
+    if(b.t==='quiz'){need++; if(S.quiz[id]!==undefined)got++}
+    if(b.t==='reflect'){need++; if((S.answers[id]||'').trim().length>2)got++}
+    if(b.t==='board'){b.qs.forEach((q,qi)=>{need++; if((S.answers[id+'.'+qi]||'').trim().length>2)got++})}
+    if(b.t==='task'){b.items.forEach((it,ti)=>{need++; if(S.checks[id+'.'+ti])got++})}
+  });
+  return need?got/need:1;
+}
+function totalProgress(){let a=0;CH.forEach((c,i)=>a+=chProgress(i));return a/CH.length}
+function renderNav(){
+  const n=$('#side');
+  let h=`<div class="logo"><h1>💼 CFO of Your Own Life</h1><div class="sub">A financial journey · Singapore edition</div></div>`;
+  CH.forEach((c,i)=>{
+    const p=chProgress(i), done=p>=1;
+    h+=`<div class="navitem ${i===cur?'active':''} ${done?'done':''}" onclick="go(${i})"><div class="num"><span>${c.n}</span></div><div>${esc(c.short)}</div></div>`;
+  });
+  const tp=Math.round(totalProgress()*100);
+  h+=`<div class="foot">Course progress<div class="prog"><div style="width:${tp}%"></div></div>${tp}% complete<br><br><a href="#" onclick="openSettings();return false" style="color:#c9a227;text-decoration:none">⚙ Google Sheet connection</a></div>`;
+  n.innerHTML=h;
+}
+function go(i){cur=i;S.last=i;save();renderNav();renderChapter();window.scrollTo(0,0);$('#side').classList.remove('open')}
+
+/* ================= BLOCK RENDERERS ================= */
+function renderBlock(b,i,bi){
+  const id=i+'.'+bi;
+  if(b.t==='text')return`<div class="prose">${b.h}</div>`;
+
+  if(b.t==='quiz'){
+    const picked=S.quiz[id];
+    let opts=b.o.map((o,oi)=>{
+      let cls='opt';
+      if(picked!==undefined){if(oi===b.a)cls+=' correct';else if(oi===picked)cls+=' wrong'}
+      return`<button class="${cls}" ${picked!==undefined?'disabled':''} onclick="pickQuiz('${id}',${oi},${b.a},this)">${esc(o)}</button>`;
+    }).join('');
+    return`<div class="card"><span class="tag quiz">Knowledge check</span><div class="qq">${b.q}</div>${opts}<div class="why ${picked!==undefined?'show':''}" id="why-${id}">💡 ${b.why}</div></div>`;
+  }
+
+  if(b.t==='reflect'){
+    const v=S.answers[id]||'';
+    return`<div class="card"><span class="tag reflect">Your output — recorded to your sheet</span><div class="reflabel">${b.label}</div>${b.hint?`<div class="refhint">${b.hint}</div>`:''}<textarea class="ref" rows="${b.rows||4}" placeholder="${esc(b.ph||'Write your answer here…')}" oninput="saveRef('${id}',this)">${esc(v)}</textarea><div class="saved" id="sv-${id}">Saved ✓</div></div>`;
+  }
+
+  if(b.t==='board'){
+    let qs=b.qs.map((q,qi)=>{
+      const v=S.answers[id+'.'+qi]||'';
+      return`<div style="margin:14px 0"><div class="reflabel" style="font-size:14px">${qi+1}. ${q}</div><textarea class="ref" rows="3" placeholder="Your answer to the board…" oninput="saveRef('${id}.${qi}',this)">${esc(v)}</textarea><div class="saved" id="sv-${id}.${qi}">Saved ✓</div></div>`;
+    }).join('');
+    return`<div class="card"><span class="tag board">🪑 Board meeting</span><div class="qq">${b.intro||'Your board of directors has questions. Answer them out loud, then record your answers.'}</div>${qs}</div>`;
+  }
+
+  if(b.t==='task'){
+    let items=b.items.map((it,ti)=>{
+      const ck=S.checks[id+'.'+ti]?'checked':'';
+      return`<label class="checkline"><input type="checkbox" ${ck} onchange="toggleCheck('${id}.${ti}',this.checked)"><div><div class="cl-txt">${it.txt}</div>${it.sub?`<div class="cl-sub">${it.sub}</div>`:''}</div></label>`;
+    }).join('');
+    return`<div class="card"><span class="tag task">🛠 ${b.label||'Hands-on task'}</span>${b.intro?`<div class="prose" style="margin-top:4px">${b.intro}</div>`:''}${items}</div>`;
+  }
+
+  if(b.t==='calc')return`<div class="card"><span class="tag calc">Interactive tool</span>${CALCS[b.kind](id)}</div>`;
+  if(b.t==='html')return b.h;
+  return'';
+}
+
+function pickQuiz(id,oi,a,btn){
+  S.quiz[id]=oi;save();
+  const card=btn.closest('.card');
+  card.querySelectorAll('.opt').forEach((el,k)=>{el.disabled=true;if(k===a)el.classList.add('correct');else if(k===oi)el.classList.add('wrong')});
+  card.querySelector('.why').classList.add('show');
+  renderNav();
+}
+let _svT={};
+function saveRef(id,ta){
+  S.answers[id]=ta.value;
+  clearTimeout(_svT[id]);
+  _svT[id]=setTimeout(()=>{save();const el=document.getElementById('sv-'+id);if(el){el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1200)}renderNav()},500);
+}
+function toggleCheck(id,v){S.checks[id]=v;save();renderNav()}
+
+/* ================= CHAPTER RENDER ================= */
+function renderChapter(){
+  const c=CH[cur];
+  let h=`<div class="kicker">${c.kicker||('Chapter '+c.n)}</div><h2 class="chtitle">${c.title}</h2><div class="chsub">${c.sub||''}</div>`;
+  c.blocks.forEach((b,bi)=>h+=renderBlock(b,cur,bi));
+  // footer
+  const p=Math.round(chProgress(cur)*100);
+  h+=`<div class="chfoot"><div class="syncbox"><h4>📊 Record ${c.n===0?'setup':'Chapter '+c.n} to your Google Sheet</h4><p>${p}% of this chapter's items completed. Your written answers and results get appended to the <b>Course Log</b> tab of your sheet.</p><button class="btn" onclick="syncChapter(${cur})">Send to my Google Sheet</button> <button class="btn ghost" onclick="copyChapter(${cur})">Copy as text instead</button><div class="syncmsg" id="syncmsg"></div></div>`;
+  h+=`<div class="navbtns"><div>${cur>0?`<button class="btn ghost" onclick="go(${cur-1})">← ${esc(CH[cur-1].short)}</button>`:''}</div><div>${cur<CH.length-1?`<button class="btn" onclick="go(${cur+1})">${esc(CH[cur+1].short)} →</button>`:''}</div></div></div>`;
+  $('#main').innerHTML=h;
+  document.querySelectorAll('[data-calcinit]').forEach(el=>{const f=window[el.dataset.calcinit];if(f)f(el)});
+}
+
+/* ================= SHEET SYNC ================= */
+function chapterRows(i){
+  const c=CH[i];const rows=[];
+  c.blocks.forEach((b,bi)=>{
+    const id=i+'.'+bi;
+    if(b.t==='reflect'&&(S.answers[id]||'').trim())rows.push([b.label.replace(/<[^>]*>/g,''),S.answers[id].trim()]);
+    if(b.t==='board')b.qs.forEach((q,qi)=>{const v=(S.answers[id+'.'+qi]||'').trim();if(v)rows.push(['Board Q: '+q.replace(/<[^>]*>/g,''),v])});
+    if(b.t==='quiz'&&S.quiz[id]!==undefined)rows.push(['Quiz: '+b.q.replace(/<[^>]*>/g,''),(S.quiz[id]===b.a?'✓ Correct — ':'✗ Answered: ')+b.o[S.quiz[id]]]);
+    if(b.t==='calc'&&S.answers['calc.'+id])rows.push([b.logLabel||'Tool result',S.answers['calc.'+id]]);
+    if(b.t==='task'){const done=b.items.filter((it,ti)=>S.checks[id+'.'+ti]).length;if(done)rows.push([(b.label||'Task')+' progress',done+' / '+b.items.length+' steps done'])}
+  });
+  return rows;
+}
+function syncChapter(i){
+  const rows=chapterRows(i);const msg=$('#syncmsg');
+  if(!rows.length){msg.style.color='var(--bad)';msg.textContent='Nothing to record yet — complete some items above first.';return}
+  if(!S.scriptUrl){openSettings(true);return}
+  msg.style.color='var(--muted)';msg.textContent='Sending…';
+  fetch(S.scriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({chapter:'Ch '+CH[i].n+' — '+CH[i].short,student:S.name||'',rows})})
+    .then(()=>{S.synced[i]=new Date().toISOString();save();msg.style.color='var(--ok)';msg.textContent='✅ Sent! Open your Google Sheet → "Course Log" tab to see it.'})
+    .catch(()=>{msg.style.color='var(--bad)';msg.textContent='Could not reach your sheet. Check the connection in ⚙ settings, or use "Copy as text".'});
+}
+function copyChapter(i){
+  const rows=chapterRows(i);
+  if(!rows.length){toast('Nothing to copy yet — complete some items first');return}
+  const tsv=rows.map(r=>[new Date().toLocaleDateString('en-SG'),'Ch '+CH[i].n,r[0],r[1].replace(/\t/g,' ').replace(/\n/g,' / ')].join('\t')).join('\n');
+  copyText(tsv,'Copied! Paste into your Course Log tab (Ctrl/Cmd+V)');
+}
+
+/* ================= SETTINGS ================= */
+function openSettings(missing){
+  const m=$('#modalBox');
+  m.innerHTML=`<h3>⚙ Google Sheet connection</h3>
+  ${missing?'<p style="color:var(--bad);font-weight:600">You haven\'t connected your Google Sheet yet. Chapter 0 walks you through it (about 5 minutes).</p>':''}
+  <p>Paste the <b>Web App URL</b> you got at the end of Chapter 0, Step 4 (it starts with <code>https://script.google.com/macros/…</code>).</p>
+  <div class="field"><label>Your name (appears in your sheet)</label><input class="txt" id="setName" value="${esc(S.name||'')}" placeholder="e.g. Sarah"></div><br>
+  <div class="field"><label>Apps Script Web App URL</label><input class="txt" id="setUrl" value="${esc(S.scriptUrl||'')}" placeholder="https://script.google.com/macros/s/…/exec"></div><br>
+  <button class="btn" onclick="saveSettings()">Save & send test row</button>
+  <button class="btn ghost" onclick="$('#overlay').classList.remove('show')">Close</button>
+  <div class="syncmsg" id="setmsg"></div>`;
+  $('#overlay').classList.add('show');
+}
+function saveSettings(){
+  S.name=$('#setName').value.trim();
+  const u=$('#setUrl').value.trim();
+  const msg=$('#setmsg');
+  if(u&&!/^https:\/\/script\.google\.com\//.test(u)){msg.style.color='var(--bad)';msg.textContent='That doesn\'t look like an Apps Script URL — it should start with https://script.google.com/';return}
+  S.scriptUrl=u;save();
+  if(!u){msg.style.color='var(--muted)';msg.textContent='Saved (no sheet connected yet).';return}
+  msg.style.color='var(--muted)';msg.textContent='Sending test row…';
+  fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({chapter:'Connection test',student:S.name||'',rows:[['Connection test','If you can read this in your Course Log tab, the pipeline works! 🎉']]})})
+    .then(()=>{msg.style.color='var(--ok)';msg.textContent='✅ Test sent. Open your sheet — a "Course Log" tab with a test row should appear within a few seconds.'})
+    .catch(()=>{msg.style.color='var(--bad)';msg.textContent='Could not send. Double-check the URL and that the deployment is set to "Anyone".'});
+}
+
+/* ================= CALCULATORS (registered by chapter scripts) ================= */
+const CALCS={};
+function logCalc(id,text){S.answers['calc.'+id]=text;save()}
+
+function boot(){
+  cur=Math.min(S.last||0,CH.length-1);
+  renderNav();renderChapter();
+}
+</script>
+<script>
+// ── Chapter 0: Setup — Build Mission Control ─────────────────────────────
+
+// The Apps Script code she pastes into her Google Sheet.
+// Contract: the course POSTs JSON {chapter, student, rows:[[item,answer],...]} as text/plain.
+var APPS_SCRIPT_SRC =
+"function doPost(e){\n" +
+"  var d = JSON.parse(e.postData.contents);\n" +
+"  var ss = SpreadsheetApp.getActiveSpreadsheet();\n" +
+"  var sh = ss.getSheetByName('Course Log') || ss.insertSheet('Course Log');\n" +
+"  if (sh.getLastRow() === 0) sh.appendRow(['Timestamp','Chapter','Item','My Answer']);\n" +
+"  (d.rows || []).forEach(function(r){ sh.appendRow([new Date(), d.chapter || '', r[0], r[1]]); });\n" +
+"  return ContentService.createTextOutput('OK');\n" +
+"}";
+
+// HTML-escaped version for on-screen display.
+var APPS_SCRIPT_DISPLAY = APPS_SCRIPT_SRC
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
+CH.push({
+  n: 0,
+  short: 'Setup & Your Sheet',
+  kicker: 'Chapter 0',
+  title: 'Setup: Build Mission Control',
+  sub: 'Twenty minutes of setup now, so every chapter after this writes itself into your own records.',
+  blocks: [
+
+    // ── 1. Welcome ────────────────────────────────────────────────────────
+    { t: 'text', h:
+      '<h3>Welcome to the boardroom</h3>' +
+      '<p>Here is the idea behind this entire course: you are already running a company. It has revenue (your allowance, your internship pay, your future salary), expenses (bubble tea, Grab rides, tuition), assets, liabilities, and exactly one shareholder — you. Call it <strong>You, Inc.</strong> Most people run this company with no accounts, no records, and no plan. Over the next eight chapters, you are going to take the job seriously and become its Chief Financial Officer.</p>' +
+      '<p>A real CFO does not just <em>learn</em> about finance — she keeps books. So this course is built around two tools working together:</p>' +
+      '<ul>' +
+      '<li><strong>This course page</strong> — where you learn, run the numbers, take quizzes, and answer questions. Think of it as your CFO training programme.</li>' +
+      '<li><strong>Your own Google Sheet</strong> — which we will call <strong>Mission Control</strong>. Every chapter produces real outputs: your net worth, your budget, your emergency fund target, your investment plan. Each one gets recorded into <em>your</em> sheet, in <em>your</em> Google account. When the course ends, the sheet stays — and grows with you for decades.</li>' +
+      '</ul>' +
+      '<div class="callout"><div class="ct">WHY THIS MATTERS</div>Finance courses are forgotten in a month. Financial <em>systems</em> compound for a lifetime. By Chapter 8, you will have a working dashboard that you built yourself and actually understand — not a template you downloaded and abandoned.</div>' +
+      '<p>Chapter 0 has exactly one job: get Mission Control built and wired up. Let’s go.</p>'
+    },
+
+    // ── 2. Task: create the sheet ─────────────────────────────────────────
+    { t: 'task',
+      label: 'Create your Google Sheet (Mission Control)',
+      intro: '<p>Do this now, in another tab. It takes two minutes and everything else in the course depends on it.</p>',
+      items: [
+        { txt: 'Open sheets.new in a new browser tab', sub: 'Make sure you are logged into the Google account you want to keep for the long term — this sheet is meant to outlive university.' },
+        { txt: 'Name the spreadsheet “My CFO Dashboard — [Your Name]”', sub: 'Click “Untitled spreadsheet” at the top left and type it in.' },
+        { txt: 'Rename the first tab to “Course Log”', sub: 'Double-click the tab at the bottom (it says “Sheet1”) and rename it. Spelling matters — the connection code looks for this exact name.' }
+      ]
+    },
+    { t: 'text', h:
+      '<p>That is the whole sheet for now — one empty tab. Deliberately. You will add tabs as you earn them: a <strong>Balance Sheet</strong> in Chapter 2, a <strong>Cash Flow</strong> tab in Chapter 3, a <strong>Portfolio</strong> tab in Chapter 7, and the full <strong>CFO Dashboard</strong> in Chapter 8. By the end, Mission Control will look like a proper set of company accounts — because it will be one.</p>'
+    },
+
+    // ── 3. Connect the sheet via Apps Script ─────────────────────────────
+    { t: 'text', h:
+      '<h3>Wire the course to your sheet</h3>' +
+      '<p>Next, we give this course page permission to write rows into your Course Log. Google Sheets has a built-in automation tool called <strong>Apps Script</strong> — a small piece of code that lives inside your sheet and listens for messages. You will paste in seven lines of code, publish it, and from then on every “Send to my Google Sheet” button in this course lands a neat, timestamped row in your log.</p>' +
+      '<p>This is the most technical thing you will do in the entire course, and it is genuinely a one-time, follow-the-steps job. Four steps:</p>'
+    },
+    { t: 'html', h:
+      '<details class="steps"><summary>Step 1 — Open the script editor</summary><div class="inner">' +
+      '<p>In your Google Sheet, go to the menu: <strong>Extensions → Apps Script</strong>. A new tab opens with a code editor. It will contain a stub like <code>function myFunction() {...}</code> — select all of it and delete it, so the editor is completely empty.</p>' +
+      '</div></details>' +
+
+      '<details class="steps"><summary>Step 2 — Paste the connection code</summary><div class="inner">' +
+      '<p>Copy the code below and paste it into the empty editor, then press the save icon (or Ctrl/Cmd + S).</p>' +
+      '<div class="copybar"><button class="btn small ghost" onclick="copyText(APPS_SCRIPT_SRC,\'Apps Script code copied\')">Copy code</button></div>' +
+      '<pre class="code">' + APPS_SCRIPT_DISPLAY + '</pre>' +
+      '<p>Plain-English translation: <em>“When a message arrives, open the Course Log tab (create it if missing), add a header row if the log is empty, then write one row per answer with a timestamp.”</em> That is all it does. It cannot read your other tabs’ data out to anyone — it only writes rows in.</p>' +
+      '</div></details>' +
+
+      '<details class="steps"><summary>Step 3 — Deploy it as a web app</summary><div class="inner">' +
+      '<ol>' +
+      '<li>Click the blue <strong>Deploy</strong> button (top right) → <strong>New deployment</strong>.</li>' +
+      '<li>Click the <strong>gear icon</strong> next to “Select type” and choose <strong>Web app</strong>.</li>' +
+      '<li>Description: <strong>CFO course</strong>. Execute as: <strong>Me</strong>. Who has access: <strong>Anyone</strong>.</li>' +
+      '<li>Click <strong>Deploy</strong>, then authorise with your Google account when prompted.</li>' +
+      '</ol>' +
+      '<div class="callout"><div class="ct">ABOUT THAT SCARY WARNING</div>Google may show “Google hasn’t verified this app”. This is completely normal for personal scripts — <em>you</em> are the unverified developer, because you wrote this script thirty seconds ago and have not submitted it to Google for review. Click <strong>Advanced → Go to [project name] (unsafe)</strong> and allow it. You are granting your own code access to your own sheet — nothing more.</div>' +
+      '<p>One note on “Who has access: Anyone” — this means anyone <em>with the exact secret URL</em> can post rows into your Course Log. The URL is long and unguessable, and the script can only append rows, so the risk is tiny. Just don’t publish the URL anywhere public.</p>' +
+      '</div></details>' +
+
+      '<details class="steps"><summary>Step 4 — Connect it to this course</summary><div class="inner">' +
+      '<p>After deploying, Google shows you a <strong>Web app URL</strong> ending in <code>/exec</code>. Copy it.</p>' +
+      '<p>Then come back here and open the <strong>⚙ Google Sheet connection</strong> link at the bottom of the left sidebar — or just use this button:</p>' +
+      '<p><button class="btn" onclick="openSettings()">Open connection settings</button></p>' +
+      '<p>Paste the URL, add your name, and save. Saving automatically sends a <strong>test row</strong> to your sheet — switch to your Course Log tab and you should see it appear within a few seconds. If you do: congratulations, Mission Control is live.</p>' +
+      '<div class="callout gold"><div class="ct">IF THE TEST ROW DOESN’T APPEAR</div>Three usual suspects: (1) the tab isn’t named exactly <strong>Course Log</strong> — actually, the script will create the tab itself, so check whether a new tab appeared; (2) you copied the editor URL instead of the Web app URL — it must end in <code>/exec</code>; (3) “Who has access” was left as “Only myself” — redeploy with <strong>Anyone</strong>. Fixing any of these and saving again re-sends the test.</div>' +
+      '</div></details>'
+    },
+
+    // ── 4. Quiz ───────────────────────────────────────────────────────────
+    { t: 'quiz',
+      q: 'When you click “Send to my Google Sheet” anywhere in this course, where do your answers actually go?',
+      o: [
+        'To the course creator’s server, which forwards a copy to you',
+        'Directly to your own Google Sheet, via the script you deployed in your own account',
+        'Into your browser’s local storage only',
+        'To a shared class spreadsheet everyone can see'
+      ],
+      a: 1,
+      why: 'Exactly right — and this is the point of the whole setup. Your browser sends your answers straight to the web app URL you created, which runs a script that <em>you</em> deployed, inside <em>your</em> Google account, writing into <em>your</em> sheet. No middleman, no shared database. Your financial data belongs to the sole shareholder of You, Inc.'
+    },
+
+    // ── 5. First reflection ───────────────────────────────────────────────
+    { t: 'reflect',
+      label: 'Your opening entry in the Course Log',
+      hint: 'This becomes the very first real row in Mission Control — the “founding memo” of You, Inc. Write it like you mean it; you will reread it in Chapter 8, and again in five years.',
+      ph: 'Why are you taking this course? What do you hope is different about your money life 5 years from now — at 28?',
+      rows: 5
+    },
+
+    // ── 6. Closing: how the course works ─────────────────────────────────
+    { t: 'text', h:
+      '<h3>How every chapter works from here</h3>' +
+      '<p>Each of the eight chapters follows the same rhythm:</p>' +
+      '<ol>' +
+      '<li><strong>Learn</strong> — the concept, in plain language, with Singapore-specific numbers (CPF, S$ figures, local costs).</li>' +
+      '<li><strong>Try the tools</strong> — interactive calculators where you plug in your real figures, not textbook ones.</li>' +
+      '<li><strong>Write your outputs</strong> — reflections and decisions, in your own words.</li>' +
+      '<li><strong>Board meeting</strong> — end-of-chapter questions where you, the CFO, report to you, the shareholder.</li>' +
+      '<li><strong>Record to sheet</strong> — one click sends it all to Mission Control, timestamped, forever.</li>' +
+      '</ol>' +
+      '<p>Budget roughly <strong>45–60 minutes per chapter</strong>. There is no schedule and no deadline — one chapter a week is brilliant, one a day is fine, and pausing mid-chapter costs you nothing because your progress is saved. The only rule that matters: use your <em>real</em> numbers. A CFO who makes up the figures is just doing homework.</p>' +
+      '<div class="callout"><div class="ct">SETUP COMPLETE?</div>If your test row landed in the Course Log, Mission Control is operational and you are officially on the job. Next up, Chapter 1: figuring out what You, Inc. is actually worth — and why that number matters far less than the direction it’s moving.</div>'
+    }
+  ]
+});
+
+</script>
+<script>
+/* ============================================================
+   Chapters 1-4 — "Becoming the CFO of Your Own Life"
+   ============================================================ */
+
+/* ---------- shared helper: future value of a monthly series ---------- */
+function cfoFV(monthly, annualPct, years){
+  var m = parseFloat(monthly), a = parseFloat(annualPct), y = parseFloat(years);
+  if (!isFinite(m) || m < 0) m = 0;
+  if (!isFinite(a)) a = 0;
+  if (!isFinite(y) || y < 0) y = 0;
+  var r = a / 100 / 12, n = Math.round(y * 12);
+  if (r === 0) return m * n;
+  return m * ((Math.pow(1 + r, n) - 1) / r);
+}
+
+/* ============================================================
+   CALCULATOR: compound
+   ============================================================ */
+CALCS['compound'] = function(id){
+  var p0 = 500, r0 = 6, y0 = 40;
+  var fv0 = cfoFV(p0, r0, y0);
+  var con0 = p0 * 12 * y0;
+  var gr0 = fv0 - con0;
+  var fvL0 = cfoFV(p0, r0, y0 - 10);
+  var cost0 = fv0 - fvL0;
+  var oi = "oninput='window.updcompound(\"" + id + "\")'";
+  return "" +
+  "<div class='grid3'>" +
+    "<div class='field'><label>Monthly investment (S$)</label>" +
+      "<input class='num' type='number' id='cp-m-" + id + "' value='500' min='0' step='50' " + oi + "></div>" +
+    "<div class='field'><label>Annual return (%)</label>" +
+      "<input class='num' type='number' id='cp-r-" + id + "' value='6' min='0' max='15' step='0.5' " + oi + "></div>" +
+    "<div class='field'><label>Years invested (23 &rarr; 63 = 40)</label>" +
+      "<input class='num' type='number' id='cp-y-" + id + "' value='40' min='1' max='60' step='1' " + oi + "></div>" +
+  "</div>" +
+  "<div class='result'>" +
+    "<div class='rrow'><span>Future value at the end</span><b><span class='bignum' id='cp-fv-" + id + "'>" + fmt(fv0) + "</span></b></div>" +
+    "<div class='rrow'><span>Total you actually contributed</span><b id='cp-con-" + id + "'>" + fmt(con0) + "</b></div>" +
+    "<div class='rrow'><span>Growth earned by compounding</span><b id='cp-gr-" + id + "'>" + fmt(gr0) + "</b></div>" +
+    "<div class='rrow'><span>If you wait 10 years to start (same inputs, 10 fewer years)</span><b id='cp-late-" + id + "'>" + fmt(fvL0) + "</b></div>" +
+    "<div class='rrow'><span>The cost of waiting a decade</span><b id='cp-cost-" + id + "'>" + fmt(cost0) + "</b></div>" +
+  "</div>" +
+  "<p style='opacity:.75;font-size:.9em'>Try it: nudge the return from 6% to 7%, or the monthly amount from S$500 to S$600. Small changes, held for decades, move six-figure sums.</p>";
+};
+
+window.updcompound = function(id){
+  var p = parseFloat(document.getElementById('cp-m-' + id).value);
+  var r = parseFloat(document.getElementById('cp-r-' + id).value);
+  var y = parseFloat(document.getElementById('cp-y-' + id).value);
+  if (!isFinite(p) || p < 0) p = 0;
+  if (!isFinite(r) || r < 0) r = 0;
+  if (!isFinite(y) || y < 0) y = 0;
+  var fv = cfoFV(p, r, y);
+  var con = p * 12 * y;
+  var gr = fv - con;
+  var yl = Math.max(y - 10, 0);
+  var fvl = cfoFV(p, r, yl);
+  var cost = fv - fvl;
+  document.getElementById('cp-fv-' + id).textContent = fmt(fv);
+  document.getElementById('cp-con-' + id).textContent = fmt(con);
+  document.getElementById('cp-gr-' + id).textContent = fmt(gr);
+  document.getElementById('cp-late-' + id).textContent = fmt(fvl);
+  document.getElementById('cp-cost-' + id).textContent = fmt(cost);
+  logCalc(id, 'Compound growth: S$' + p + '/month at ' + r + '% for ' + y + ' years = ' + fmt(fv) + ' (contributed ' + fmt(con) + ', growth ' + fmt(gr) + '). Waiting 10 years would cost ' + fmt(cost) + '.');
+};
+
+/* ============================================================
+   CHAPTER 1
+   ============================================================ */
+CH.push({
+  n: 1,
+  short: 'Why My Company Exists',
+  kicker: 'Chapter 1',
+  title: 'Why Does My Company Exist?',
+  sub: 'Every great company starts with a mission. Before a single spreadsheet, You, Inc. needs to know what the money is actually for.',
+  blocks: [
+
+  {t:'text', h:
+    "<h3>Money is not the goal. Money is the option button.</h3>" +
+    "<p>Here is the first thing a good CFO understands: a company does not exist to hoard cash. Cash is stored <b>optionality</b> — the power to say yes to the right things and, just as importantly, <b>no</b> to the wrong ones. For You, Inc., money is what lets you take the interesting job over the safe one, leave a bad situation without panic, take six months off someday to care for a parent, or start something of your own.</p>" +
+    "<p>The formal name for the endgame is <b>financial independence</b>: the point where your assets generate enough to cover your life, so working becomes a choice rather than a requirement. You do not need to hit it by 40. You just need to be <i>walking towards it</i> from 23.</p>" +
+    "<div class='callout gold'><div class='ct'>YOUR UNFAIR ADVANTAGE</div>At 23, you own the one asset no one can buy back later: <b>time</b>. A dollar invested at 23 has roughly 40 years to compound before 63. A dollar invested at 33 has 30. That missing decade is not 25% of the outcome — because compounding is exponential, it is often close to <i>half</i> the final sum. Your salary will never grow as reliably as your head start.</div>" +
+    "<p>With roughly S$1,500&ndash;1,800 a month of disposable income after graduation, you will not feel rich. That is fine. CFOs are not judged on the size of the company — they are judged on what they do with what flows through it.</p>"
+  },
+
+  {t:'text', h:
+    "<h3>The silent tax: inflation, Singapore edition</h3>" +
+    "<p>Ask your parents what a cup of kopi cost at the kopitiam when they were your age. In the 1980s it was around <b>S$0.30&ndash;0.50</b>. Today at a hawker centre it is <b>S$1.40&ndash;1.80</b>, and at a caf&eacute; you will not get change from S$6. Nothing about the kopi improved four-fold. The <i>dollar</i> shrank.</p>" +
+    "<p>Singapore's long-run core inflation has averaged roughly <b>2&ndash;3% a year</b>. That sounds tame until you compound it:</p>" +
+    "<table><tr><th>At ~2.5% inflation</th><th>What S$100 today buys</th></tr>" +
+    "<tr><td>In 10 years</td><td>about S$78 worth of stuff</td></tr>" +
+    "<tr><td>In 20 years</td><td>about S$61 worth</td></tr>" +
+    "<tr><td>In 40 years (you at 63)</td><td>about S$37 worth</td></tr></table>" +
+    "<p>This is why &ldquo;I'll just keep it all in my bank account&rdquo; is not the safe choice it feels like. A savings account paying 0.05% while inflation runs at 2.5% is a guaranteed loss of purchasing power — a slow leak in the hull of You, Inc. The company's mission is not just to <i>save</i> dollars. It is to <b>grow purchasing power faster than it evaporates</b>.</p>" +
+    "<div class='callout'><div class='ct'>CFO REFRAME</div>&ldquo;Risk&rdquo; is not only &ldquo;my investments might go down.&rdquo; Doing nothing carries a quiet, near-certain risk too — inflation compounding against you for 40 years.</div>"
+  },
+
+  {t:'calc', kind:'compound', logLabel:'Compound growth simulation'},
+
+  {t:'quiz',
+    q:'Mei starts investing S$300/month at 23 and stops completely at 33 (10 years of contributions). Rui starts at 33 and invests S$300/month all the way to 63 (30 years). Same 6% return. Who likely ends up with more at 63?',
+    o:[
+      'Rui — she invested for 30 years versus Mei’s 10',
+      'Mei — her early dollars compound for up to 40 years, often beating three times the contributions started later',
+      'Exactly the same, since the return is the same',
+      'Impossible to say without knowing their salaries'
+    ],
+    a:1,
+    why:'Mei contributes only S$36,000 but her money compounds for 30–40 years; Rui contributes S$108,000 but her dollars get at most 30 years. At ~6%, Mei typically finishes ahead. The lesson: WHEN you start matters more than HOW MUCH you start with. You are Mei right now.'
+  },
+
+  {t:'quiz',
+    q:'You keep S$10,000 as physical cash at home for 20 years. Singapore inflation averages 2.5%. What happens?',
+    o:[
+      'Nothing — it is still S$10,000, perfectly safe',
+      'It grows slightly because cash is risk-free',
+      'It still says S$10,000 on the notes, but buys only about S$6,100 worth of goods — you lost ~S$3,900 of purchasing power',
+      'The bank tops it up to match inflation'
+    ],
+    a:2,
+    why:'The number printed on the notes never changes; what the notes can BUY does. At 2.5% inflation, purchasing power roughly halves every 28 years. “Safe” cash under the mattress is a guaranteed slow loss — which is why a CFO keeps only the emergency buffer in cash and puts long-term money to work.'
+  },
+
+  {t:'text', h:
+    "<h3>Write the mission before the budget</h3>" +
+    "<p>Companies with no mission drift into whatever is loudest that quarter. People are the same: without a written answer to <i>&ldquo;what is my money for?&rdquo;</i>, your money defaults to whatever Instagram, Shopee sales and group-trip invites decide for you. None of those are evil — but they should be line items you <i>chose</i>, not the whole strategy.</p>" +
+    "<p>Your mission statement does not need to be poetic. &ldquo;I want the option to take a lower-paying job I love by 30, travel once a year without guilt, and never be trapped anywhere by money&rdquo; is a perfectly good v1.0. You will revise it — good companies revise their strategy yearly. Write the draft now.</p>"
+  },
+
+  {t:'reflect',
+    label:'My personal financial mission statement (v1.0)',
+    hint:'What kind of life do you want your money to create? Think options, not objects: what do you want to be free to do, free to walk away from, and free to give? 3–5 sentences is plenty. This is a living document — date it and revise it every birthday.',
+    ph:'My money exists so that I can…',
+    rows:5
+  },
+
+  {t:'board',
+    intro:'End of Chapter 1. The board of You, Inc. (that is you, in your most honest mood) would like answers on record.',
+    qs:[
+      'What kind of life do you want your money to create?',
+      'If money were fully solved, how would you spend your Tuesdays?',
+      'What would you do if markets fell 50% tomorrow — and why is that the right question to start asking now, before you have invested a cent?'
+    ]
+  }
+
+]});
+
+/* ============================================================
+   CALCULATOR: networth
+   ============================================================ */
+CALCS['networth'] = function(id){
+  var oi = "oninput='window.updnetworth(\"" + id + "\")'";
+  function f(lbl, fid, val){
+    return "<div class='field'><label>" + lbl + "</label><input class='num' type='number' id='" + fid + "-" + id + "' value='" + val + "' min='0' step='100' " + oi + "></div>";
+  }
+  /* defaults: a plausible final-year student */
+  var a0 = 800 + 4500 + 1200 + 3000 + 300;   /* 9800 */
+  var l0 = 12000 + 250 + 0;                  /* 12250 */
+  var n0 = a0 - l0;                          /* -2450 */
+  return "" +
+  "<p style='opacity:.8'><b>Assets — what You, Inc. owns</b></p>" +
+  "<div class='grid3'>" +
+    f('Cash on hand (S$)', 'nw-cash', 800) +
+    f('Savings account (S$)', 'nw-sav', 4500) +
+    f('Investments (S$)', 'nw-inv', 1200) +
+    f('CPF balance, optional (S$)', 'nw-cpf', 3000) +
+    f('Other assets (S$)', 'nw-oth', 300) +
+  "</div>" +
+  "<p style='opacity:.8'><b>Liabilities — what You, Inc. owes</b></p>" +
+  "<div class='grid3'>" +
+    f('Student loan (S$)', 'nw-loan', 12000) +
+    f('Credit card / BNPL owed (S$)', 'nw-cc', 250) +
+    f('Other debts (S$)', 'nw-od', 0) +
+  "</div>" +
+  "<div class='result'>" +
+    "<div class='rrow'><span>Total assets</span><b id='nw-ta-" + id + "'>" + fmt(a0) + "</b></div>" +
+    "<div class='rrow'><span>Total liabilities</span><b id='nw-tl-" + id + "'>" + fmt(l0) + "</b></div>" +
+    "<div class='rrow'><span>Net worth</span><b><span class='bignum' id='nw-nw-" + id + "'>" + fmt(n0) + "</span></b></div>" +
+  "</div>" +
+  "<div style='display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 4px 0;background:rgba(128,128,128,.15)'>" +
+    "<div id='nw-bara-" + id + "' style='background:#2f9e6e;width:44%'></div>" +
+    "<div id='nw-barl-" + id + "' style='background:#d9634e;width:56%'></div>" +
+  "</div>" +
+  "<div style='display:flex;justify-content:space-between;font-size:.85em;opacity:.75'><span id='nw-lbla-" + id + "'>Assets 44%</span><span id='nw-lbll-" + id + "'>Liabilities 56%</span></div>" +
+  "<p style='opacity:.75;font-size:.9em'>A negative net worth at 23 with a student loan is completely normal — it is a starting line, not a verdict. What matters is the direction each quarter.</p>";
+};
+
+window.updnetworth = function(id){
+  function g(fid){
+    var el = document.getElementById(fid + '-' + id);
+    var v = el ? parseFloat(el.value) : 0;
+    return (isFinite(v) && v > 0) ? v : 0;
+  }
+  var ta = g('nw-cash') + g('nw-sav') + g('nw-inv') + g('nw-cpf') + g('nw-oth');
+  var tl = g('nw-loan') + g('nw-cc') + g('nw-od');
+  var nw = ta - tl;
+  document.getElementById('nw-ta-' + id).textContent = fmt(ta);
+  document.getElementById('nw-tl-' + id).textContent = fmt(tl);
+  document.getElementById('nw-nw-' + id).textContent = (nw < 0 ? '−' + fmt(-nw).replace('S$','S$') : fmt(nw));
+  var tot = ta + tl;
+  var pa = tot > 0 ? Math.round(ta / tot * 100) : 50;
+  document.getElementById('nw-bara-' + id).style.width = pa + '%';
+  document.getElementById('nw-barl-' + id).style.width = (100 - pa) + '%';
+  document.getElementById('nw-lbla-' + id).textContent = 'Assets ' + pa + '%';
+  document.getElementById('nw-lbll-' + id).textContent = 'Liabilities ' + (100 - pa) + '%';
+  logCalc(id, 'Net worth v1.0: assets ' + fmt(ta) + ', liabilities ' + fmt(tl) + ', net worth ' + (nw < 0 ? '-' : '') + fmt(Math.abs(nw)) + '.');
+};
+
+/* ============================================================
+   CHAPTER 2
+   ============================================================ */
+CH.push({
+  n: 2,
+  short: 'Reading My Statements',
+  kicker: 'Chapter 2',
+  title: 'Reading My Company’s Financial Statements',
+  sub: 'Every listed company publishes two core statements. So does You, Inc. — most people have just never printed theirs.',
+  blocks: [
+
+  {t:'text', h:
+    "<h3>You, Inc. already has financial statements</h3>" +
+    "<p>When analysts study DBS or Sheng Siong, they read two documents first:</p>" +
+    "<ul>" +
+    "<li><b>The balance sheet</b> — a photo taken on one day: everything the company <i>owns</i> (assets) minus everything it <i>owes</i> (liabilities). The difference is its equity. For you, that difference has a friendlier name: <b>net worth</b>.</li>" +
+    "<li><b>The cash flow statement</b> — a video of the month: money in (salary, allowance, side gigs) minus money out (expenses). Whatever survives is your <b>savings</b> — the fuel for everything in the later chapters.</li>" +
+    "</ul>" +
+    "<p>Two equations run your entire financial life:</p>" +
+    "<div class='callout'><div class='ct'>THE TWO EQUATIONS</div><b>Net worth = what you own − what you owe.</b><br><b>Savings = income − expenses.</b><br>The second equation feeds the first, month after month. That is the whole machine.</div>" +
+    "<p>You cannot manage what you have never measured. This chapter is where you take the first photo and roll the first month of video.</p>"
+  },
+
+  {t:'text', h:
+    "<h3>Assets vs liabilities, without the jargon</h3>" +
+    "<p>An <b>asset</b> is anything that stores or grows value for you. A <b>liability</b> is any claim someone else has on your future money. The tricky part is that liabilities in 2026 wear friendly disguises — &ldquo;0% instalments&rdquo;, &ldquo;buy now pay later&rdquo;, &ldquo;just S$54/month&rdquo;.</p>" +
+    "<table>" +
+    "<tr><th>Assets (yours)</th><th>Liabilities (claims on you)</th></tr>" +
+    "<tr><td>Bank and savings account balances</td><td>Student / tuition fee loan</td></tr>" +
+    "<tr><td>Investments (ETFs, SSBs, T-bills, stocks)</td><td>Credit card balance not paid in full</td></tr>" +
+    "<tr><td>CPF balances (OA, SA, MA) — yes, they count</td><td>Remaining instalments on a phone or laptop plan</td></tr>" +
+    "<tr><td>Cash on hand</td><td>BNPL balances (Atome, etc.)</td></tr>" +
+    "<tr><td>Anything genuinely resellable (a camera, a bike)</td><td>Money borrowed from family you intend to repay</td></tr>" +
+    "</table>" +
+    "<div class='callout gold'><div class='ct'>THE PHONE TRICK</div>A S$1,900 phone on a 24-month plan is two entries, not one: the phone itself (an asset that loses maybe half its value the moment the box opens) and the remaining instalments (a liability at full price). Marketing shows you the S$79/month. Your balance sheet shows you the truth.</div>"
+  },
+
+  {t:'calc', kind:'networth', logLabel:'Net worth snapshot'},
+
+  {t:'task',
+    label:'BUILD YOUR SHEET: the “Balance Sheet” tab',
+    intro:"<p>Open your Google Sheet and add a new tab named exactly <b>Balance Sheet</b>. Follow these cells literally — five minutes now, and you will reuse this every quarter for decades.</p>",
+    items:[
+      {txt:'A1: type “Balance Sheet”. B1: type =TODAY() so the snapshot always shows its date.', sub:'Bold row 1 if you like living well.'},
+      {txt:'A2: “ASSETS”. Then A3: Cash, A4: Savings account, A5: Investments, A6: CPF, A7: Other.', sub:'Enter the current S$ values in B3 to B7. Estimates are fine — a rough map beats no map.'},
+      {txt:'A8: “Total Assets”. B8: =SUM(B3:B7)', sub:'Your first formula. This number is everything You, Inc. owns.'},
+      {txt:'A10: “LIABILITIES”. Then A11: Student loan, A12: Credit card, A13: Other debts. Values in B11 to B13.', sub:'Include remaining phone/laptop instalments and any BNPL under Other.'},
+      {txt:'A14: “Total Liabilities”. B14: =SUM(B11:B13)', sub:'Every claim the outside world has on your future paycheques.'},
+      {txt:'A16: “NET WORTH”. B16: =B8-B14', sub:'There it is — the single most honest number in your financial life. Negative is normal at 23. Watch the direction, not the sign.'}
+    ]
+  },
+
+  {t:'quiz',
+    q:'You buy a S$1,900 phone on a 24-month instalment plan and have paid 4 months so far. On your balance sheet today, the remaining instalments are:',
+    o:[
+      'An asset — the phone is worth money',
+      'Nothing — 0% interest means it does not count',
+      'A liability of roughly S$1,583 (20 months still owed), while the phone itself sits on the asset side at its much lower resale value',
+      'A liability only if you miss a payment'
+    ],
+    a:2,
+    why:'0% interest changes the COST of the debt, not its EXISTENCE — 20 more months of payments are a claim on your future income, so they sit on the liability side. Meanwhile the phone goes on the asset side at resale value, which drops fast. This is why instalment plans quietly shrink net worth even when they feel painless.'
+  },
+
+  {t:'quiz',
+    q:'Which statement correctly defines net worth?',
+    o:[
+      'Your annual salary plus your CPF contributions',
+      'Everything you own minus everything you owe, measured on a single day',
+      'Your bank balance at the end of the month',
+      'Your income minus your expenses'
+    ],
+    a:1,
+    why:'Net worth = total assets − total liabilities, a snapshot on one day. Option D describes savings (the cash flow statement) — the monthly FLOW that gradually raises the net worth STOCK. Keeping the two straight is half of financial literacy.'
+  },
+
+  {t:'text', h:
+    "<h3>How often should the CFO look?</h3>" +
+    "<p>Public companies report quarterly, and that is a good rhythm for you too: update the Balance Sheet tab every 3 months (set a recurring calendar reminder now — 1 Jan, 1 Apr, 1 Jul, 1 Oct). Monthly is overkill and makes you twitchy about noise; yearly is too slow to catch drift.</p>" +
+    "<p>What you are watching for is simple: <b>is the net worth line moving up over time?</b> Not every quarter will be — a laptop dies, a market dips. But four to eight quarters of trend tells you the truth about You, Inc. faster than any feeling does.</p>"
+  },
+
+  {t:'reflect',
+    label:'My Version 1.0 Personal Financial Statement — key numbers',
+    hint:'Write down: (1) today’s net worth, (2) your single biggest asset, (3) your single biggest liability, (4) roughly what percentage of last month’s income you saved. Then one sentence: what does this snapshot say about You, Inc. that you did not expect?',
+    ph:'Net worth today: …  Biggest asset: …  Biggest liability: …  Last month’s savings rate: …%',
+    rows:5
+  },
+
+  {t:'board',
+    intro:'The board has reviewed your maiden financial statements. Two questions before the meeting adjourns.',
+    qs:[
+      'Which number surprised you most — and was the surprise about the number, or about never having looked?',
+      'Pick ONE line item to improve in the next 90 days. What exactly will you do, and what should it read at the next quarterly review?'
+    ]
+  }
+
+]});
+
+/* ============================================================
+   CALCULATOR: bonus
+   ============================================================ */
+CALCS['bonus'] = function(id){
+  var oi = "oninput='window.updbonus(\"" + id + "\")'";
+  var TOTAL = 10000;
+  function sl(lbl, fid, val){
+    var d = Math.round(val / 100 * TOTAL);
+    return "<div class='field'><label>" + lbl + " — <b id='" + fid + "-lbl-" + id + "'>" + val + "% (" + fmt(d) + ")</b></label>" +
+      "<input type='range' id='" + fid + "-" + id + "' min='0' max='100' step='5' value='" + val + "' " + oi + "></div>";
+  }
+  return "" +
+  "<p style='opacity:.8'>You, Inc. just received a hypothetical <b>S$10,000</b> windfall. The board wants an allocation. Slide until the total reads 100%.</p>" +
+  "<div class='grid2'>" +
+    sl('Emergency fund', 'bn-ef', 30) +
+    sl('Invest (long-term)', 'bn-inv', 40) +
+    sl('Lifestyle / travel', 'bn-life', 15) +
+    sl('Give / family', 'bn-give', 10) +
+    sl('Keep as cash', 'bn-cash', 5) +
+  "</div>" +
+  "<div class='result'>" +
+    "<div class='rrow'><span>Total allocated</span><b><span class='bignum' id='bn-tot-" + id + "'>100%</span></b></div>" +
+    "<div class='rrow'><span>Status</span><b id='bn-warn-" + id + "'>Fully allocated — every dollar has a job.</b></div>" +
+  "</div>";
+};
+
+window.updbonus = function(id){
+  var TOTAL = 10000;
+  var keys = ['bn-ef', 'bn-inv', 'bn-life', 'bn-give', 'bn-cash'];
+  var names = ['Emergency fund', 'Invest', 'Lifestyle/travel', 'Give/family', 'Cash'];
+  var sum = 0, parts = [];
+  for (var i = 0; i < keys.length; i++){
+    var el = document.getElementById(keys[i] + '-' + id);
+    var v = el ? parseFloat(el.value) : 0;
+    if (!isFinite(v) || v < 0) v = 0;
+    sum += v;
+    var dollars = Math.round(v / 100 * TOTAL);
+    var lbl = document.getElementById(keys[i] + '-lbl-' + id);
+    if (lbl) lbl.textContent = v + '% (' + fmt(dollars) + ')';
+    parts.push(names[i] + ' ' + v + '% (' + fmt(dollars) + ')');
+  }
+  var totEl = document.getElementById('bn-tot-' + id);
+  var warnEl = document.getElementById('bn-warn-' + id);
+  totEl.textContent = sum + '%';
+  if (sum === 100){
+    warnEl.textContent = 'Fully allocated — every dollar has a job.';
+    warnEl.style.color = '';
+  } else if (sum > 100){
+    warnEl.textContent = 'Over-allocated by ' + (sum - 100) + '% — you are spending money you do not have. Trim something.';
+    warnEl.style.color = '#d9634e';
+  } else {
+    warnEl.textContent = (100 - sum) + '% (' + fmt(Math.round((100 - sum) / 100 * TOTAL)) + ') is unassigned — idle dollars drift. Give them a job.';
+    warnEl.style.color = '#d9634e';
+  }
+  logCalc(id, 'S$10,000 allocation: ' + parts.join(', ') + '. Total ' + sum + '%.');
+};
+
+/* ============================================================
+   CHAPTER 3
+   ============================================================ */
+CH.push({
+  n: 3,
+  short: 'Capital Allocation',
+  kicker: 'Chapter 3',
+  title: 'Capital Allocation: Every Dollar Has a Job',
+  sub: 'The CFO’s core skill is not earning money or even saving it — it is deciding what each dollar should DO.',
+  blocks: [
+
+  {t:'text', h:
+    "<h3>The one question that runs the whole company</h3>" +
+    "<p>Warren Buffett has said the most important job of a CEO is capital allocation — deciding where the company's money goes. For You, Inc., every dollar that lands in your account is a tiny employee reporting for duty, and the CFO question is always the same: <b>&ldquo;What job does this dollar do?&rdquo;</b></p>" +
+    "<ul>" +
+    "<li><b>Spending</b> buys today: food, transport, joy. Necessary and good — a company with zero operating expenses is a dead company. The sin is not spending; it is spending <i>by default</i>.</li>" +
+    "<li><b>Saving</b> buys safety: dollars standing guard so a surprise (retrenchment, a vet bill, a broken laptop) becomes an inconvenience instead of a crisis.</li>" +
+    "<li><b>Investing</b> buys your future self an income: dollars sent away for years to multiply.</li>" +
+    "</ul>" +
+    "<p>The invisible price tag on every choice is <b>opportunity cost</b> — what the dollar could have done instead. A S$120 impulse buy at 23 is not really S$120; at 6% for 40 years it was ~S$1,230 of retirement money wearing a disguise. That does not mean never buy anything. It means know the real price, then choose on purpose.</p>" +
+    "<div class='callout'><div class='ct'>ANTI-BUDGET, CFO STYLE</div>You do not need 40 spreadsheet categories. Pay the future first: the day salary lands, auto-transfer your savings and investing amounts out. Whatever remains is genuinely, guiltlessly spendable. One decision, made once, executed automatically — that is how good CFOs beat willpower.</div>"
+  },
+
+  {t:'text', h:
+    "<h3>CPF: the co-investor you were assigned at birth</h3>" +
+    "<p>The moment you start your first job, CPF contributions begin — and they are enormous by global standards. Below 55, <b>you contribute 20% of your wage and your employer adds 17%</b>: 37% of your salary flowing into three accounts. On a S$4,000 starting salary, that is <b>S$1,480 every month</b> (S$800 from you, S$680 free-and-extra from your employer).</p>" +
+    "<table>" +
+    "<tr><th>Account</th><th>Base interest</th><th>What it is for</th></tr>" +
+    "<tr><td><b>Ordinary Account (OA)</b></td><td>2.5%</td><td>Housing, approved education, some investments</td></tr>" +
+    "<tr><td><b>Special Account (SA)</b></td><td>4%+ (floor)</td><td>Retirement — the long-game vault</td></tr>" +
+    "<tr><td><b>MediSave (MA)</b></td><td>4%+ (floor)</td><td>Healthcare bills and health insurance premiums</td></tr>" +
+    "</table>" +
+    "<p>At your age the 37% splits roughly into OA 23%, SA 6%, MA 8% of wages, and the first S$60,000 of combined balances earns an extra 1%. A guaranteed 4%+ on SA, compounding untouchable for four decades, is a quietly excellent asset — list it proudly on your balance sheet.</p>" +
+    "<div class='callout'><div class='ct'>THE OA-vs-BTO TRADE-OFF, PLAYED STRAIGHT</div>One day you will choose: use OA for a flat downpayment, or preserve it earning 2.5%? Using OA is completely legitimate — housing is a real need, and cash conserved is cash you can invest. But know the trade: OA used for housing stops compounding (and accrued interest is owed back to your own CPF if you sell). Paying some of the downpayment in cash keeps more OA growing. Neither answer is “correct” — it depends on your cash buffer, your investing discipline, and rates at the time. A good CFO just refuses to make the choice unconsciously.</div>"
+  },
+
+  {t:'text', h:
+    "<h3>Before you invest a single dollar: the moat and the shield</h3>" +
+    "<p><b>The emergency fund</b> comes first. Target <b>3&ndash;6 months of expenses</b> — if you spend ~S$1,400/month after graduation, that is roughly <b>S$4,500&ndash;S$8,500</b>. Park it where it is safe, liquid, and still fighting inflation: a high-interest savings account (the local bank accounts that pay bonus interest for salary crediting and card spend), <b>Singapore Savings Bonds</b> (government-backed, redeemable any month with no penalty), or <b>6-month T-bills</b> for a slice you will not need instantly. Its job is not returns. Its job is making sure you never sell investments at the worst moment, or say yes to a bad job out of fear.</p>" +
+    "<p><b>Insurance</b> is risk <i>transfer</i>: paying a small certain cost so a rare catastrophe cannot sink the company. At 23, the honest shopping list is short:</p>" +
+    "<ul>" +
+    "<li><b>Hospitalisation:</b> you already have MediShield Life; an <b>Integrated Shield Plan</b> upgrade (premiums partly payable from MediSave) is the one policy most worth studying first.</li>" +
+    "<li><b>Term life:</b> only when someone depends on your income. No dependants yet = usually no need yet. When you do need it, term is cheap — real coverage for tens of dollars a month.</li>" +
+    "<li><b>Personal accident / critical illness:</b> nice-to-haves; read what they actually pay out for before buying.</li>" +
+    "</ul>" +
+    "<div class='callout gold'><div class='ct'>THE GENTLE ILP WARNING</div>Someone charming — possibly a schoolmate two years into a new job — will one day pitch you an Investment-Linked Policy: “insurance AND investing in one!” Be kind, and decline. Bundling means high fees, opaque returns, painful surrender penalties, and usually less coverage per dollar than plain term insurance plus a simple index fund bought separately. The rule that will serve you for life: <b>insure with insurance, invest with investments, and never mix the two.</b></div>"
+  },
+
+  {t:'calc', kind:'bonus', logLabel:'S$10,000 bonus allocation'},
+
+  {t:'quiz',
+    q:'The primary job of your emergency fund is to:',
+    o:[
+      'Earn the highest possible return, since it is a large sum',
+      'Turn emergencies into inconveniences — so you never need to sell investments in a crash or swipe a credit card at 26% interest',
+      'Fund a great deal on flights when a sale appears',
+      'Serve as your BTO downpayment fund'
+    ],
+    a:1,
+    why:'The emergency fund is insurance you pay yourself. Its metrics are safety and speed of access, not yield — which is why it lives in high-interest savings, SSBs or T-bills, not stocks. Flight sales and downpayments are real goals, but they get their OWN dollars with their own jobs.'
+  },
+
+  {t:'quiz',
+    q:'Your Integrated Shield Plan premium is due. Which CPF account can pay it (up to the yearly limits)?',
+    o:[
+      'Ordinary Account — it is the “ordinary” one for bills',
+      'Special Account — special occasions',
+      'MediSave (MA) — the healthcare account',
+      'None; all insurance must be paid in cash'
+    ],
+    a:2,
+    why:'MediSave exists precisely for healthcare costs, including MediShield Life and Integrated Shield premiums (within Additional Withdrawal Limits). OA is for housing/education/investment, SA is for retirement. Knowing which account does which job is CPF literacy in one line.'
+  },
+
+  {t:'task',
+    label:'BUILD YOUR SHEET: the “Cash Flow” tab',
+    intro:"<p>Add a second tab named exactly <b>Cash Flow</b>. This is the monthly video to go with your balance-sheet photo. Fill it with a real month if you track spending, or your best honest estimate — refine later.</p>",
+    items:[
+      {txt:'A1: “Cash Flow — Month:” and B1: the month (e.g., Jul 2026).', sub:'One column per month later; start with one.'},
+      {txt:'A2: “MONEY IN”. A3: Salary / allowance, A4: Side income. Amounts in B3, B4. A5: “Total In”, B5: =SUM(B3:B4)', sub:'Use take-home pay (after CPF), since that is what hits the bank.'},
+      {txt:'A7: “OUT — FIXED”. A8: Phone bill, A9: Transport, A10: Subscriptions, A11: Insurance. Amounts in B8:B11.', sub:'Fixed = leaves whether or not you think about it.'},
+      {txt:'A12: “OUT — VARIABLE”. A13: Food, A14: Shopping & fun, A15: Grab/impulse transport, A16: Other. Amounts in B13:B16.', sub:'Estimate honestly. The sheet is a mirror, not a judge.'},
+      {txt:'A17: “Total Out”, B17: =SUM(B8:B16)', sub:'The blank section-header row is fine — SUM ignores text and blanks.'},
+      {txt:'A19: “Savings” (B19) and A20: “Investing” (B20) — the amounts you move OUT on payday.', sub:'If these are S$0 right now, write S$0. Truth first, targets second.'},
+      {txt:'A21: “Net”, B21: =B5-B17-B19-B20 — and A22: “Savings rate”, B22: =(B19+B20)/B5 formatted as a percentage.', sub:'Savings rate is the single number that predicts your financial future better than income does. On S$1,500–1,800 disposable, 20–30% is a strong opening target.'}
+    ]
+  },
+
+  {t:'reflect',
+    label:'My S$10,000 allocation — the CFO memo',
+    hint:'Write it like a one-paragraph memo to your board: what percentages you chose in the calculator above, and WHY each dollar got that job given your actual situation (emergency fund status, loan, goals). A recommendation without reasoning is just a mood.',
+    ph:'MEMO: Recommended allocation of the S$10,000 windfall… Rationale…',
+    rows:6
+  },
+
+  {t:'board',
+    intro:'The allocation memo has been circulated. The board pushes back — as good boards do.',
+    qs:[
+      'Why is this your recommendation — what is the job of each slice, and what evidence supports it?',
+      'What assumptions could be wrong? (Job security? Expense estimates? Your own discipline?)',
+      'A friend says: “Just put everything toward a future BTO downpayment — property is the only sure thing in Singapore.” What do you tell her, kindly and specifically?'
+    ]
+  }
+
+]});
+
+/* ============================================================
+   CALCULATOR: risksim
+   ============================================================ */
+CALCS['risksim'] = function(id){
+  var oi = "oninput='window.updrisksim(\"" + id + "\")'";
+  var oc = "onchange='window.updrisksim(\"" + id + "\")'";
+  /* illustrative profile data, initial = global equities on S$10,000 */
+  var amt0 = 10000;
+  return "" +
+  "<div class='grid2'>" +
+    "<div class='field'><label>Lump sum to invest (S$)</label>" +
+      "<input class='num' type='number' id='rs-amt-" + id + "' value='10000' min='0' step='500' " + oi + "></div>" +
+    "<div class='field'><label>Portfolio type</label>" +
+      "<select id='rs-type-" + id + "' " + oc + " style='width:100%;padding:8px'>" +
+        "<option value='single'>100% one single stock</option>" +
+        "<option value='global' selected>100% global equities index</option>" +
+        "<option value='balanced'>60/40 balanced (stocks/bonds)</option>" +
+      "</select></div>" +
+  "</div>" +
+  "<div class='result'>" +
+    "<div class='rrow'><span>A plausible GREAT year</span><b id='rs-best-" + id + "'>+30% → " + fmt(amt0 * 1.30) + "</b></div>" +
+    "<div class='rrow'><span>A plausible AWFUL year</span><b id='rs-worst-" + id + "'>−40% → " + fmt(amt0 * 0.60) + "</b></div>" +
+    "<div class='rrow'><span>Plausible range after ~20 years</span><b id='rs-range-" + id + "'>" + fmt(amt0 * 2.5) + " to " + fmt(amt0 * 6) + "</b></div>" +
+    "<div class='rrow'><span>What to notice</span><b id='rs-note-" + id + "' style='font-weight:600'>Scary single years, strong long run — if you do not sell in the awful year.</b></div>" +
+  "</div>" +
+  "<p style='opacity:.7;font-size:.85em'><b>Illustration only, not a prediction.</b> Figures are rounded, history-flavoured ranges to build intuition about volatility — real outcomes can fall outside them, and past performance never guarantees the future.</p>";
+};
+
+window.updrisksim = function(id){
+  var amtEl = document.getElementById('rs-amt-' + id);
+  var typeEl = document.getElementById('rs-type-' + id);
+  var amt = amtEl ? parseFloat(amtEl.value) : 0;
+  if (!isFinite(amt) || amt < 0) amt = 0;
+  var t = typeEl ? typeEl.value : 'global';
+  var D = {
+    single:   { label:'100% single stock', best:1.5,  worst:-0.9,  lo:0,   hi:10,
+                note:'One company = one point of failure. The 20-year range honestly includes S$0.' },
+    global:   { label:'100% global equities', best:0.30, worst:-0.40, lo:2.5, hi:6,
+                note:'Scary single years, strong long run — if you do not sell in the awful year.' },
+    balanced: { label:'60/40 balanced', best:0.20, worst:-0.22, lo:2,   hi:4,
+                note:'Smoother ride, smaller destination. A fair trade for money needed sooner or nerves still in training.' }
+  };
+  var d = D[t] || D.global;
+  var bestPct = Math.round(d.best * 100);
+  var worstPct = Math.round(d.worst * 100);
+  document.getElementById('rs-best-' + id).textContent = '+' + bestPct + '% → ' + fmt(amt * (1 + d.best));
+  document.getElementById('rs-worst-' + id).textContent = '−' + Math.abs(worstPct) + '% → ' + fmt(amt * (1 + d.worst));
+  var loTxt = d.lo === 0 ? 'S$0 (total loss is possible)' : fmt(amt * d.lo);
+  document.getElementById('rs-range-' + id).textContent = loTxt + ' to ' + fmt(amt * d.hi) + (t === 'single' ? '+' : '');
+  document.getElementById('rs-note-' + id).textContent = d.note;
+  logCalc(id, 'Risk intuition: ' + fmt(amt) + ' in ' + d.label + ' — best year ~+' + bestPct + '%, worst year ~' + worstPct + '%, illustrative 20-year range ' + loTxt + ' to ' + fmt(amt * d.hi) + '.');
+};
+
+/* ============================================================
+   CHAPTER 4
+   ============================================================ */
+CH.push({
+  n: 4,
+  short: 'Risk Management',
+  kicker: 'Chapter 4',
+  title: 'Risk Management: Protecting the Downside',
+  sub: 'Amateur CFOs chase returns. Professional CFOs manage risks — because the company that survives every winter gets to enjoy every spring.',
+  blocks: [
+
+  {t:'text', h:
+    "<h3>The four risks on You, Inc.’s register</h3>" +
+    "<p><b>1. Investment risk.</b> Learn the most valuable distinction in investing: <b>volatility is not the same as permanent loss</b>. Volatility is your globally diversified portfolio dropping 30% in a bad year and recovering over the following years — a feature of markets, survivable by anyone who does not sell. Permanent loss is different: a single company going to zero, a scam, or <i>you</i> converting temporary volatility into permanent loss by panic-selling at the bottom. You cannot avoid volatility. You can almost entirely avoid permanent loss.</p>" +
+    "<p><b>2. Career risk.</b> At 23, your biggest asset is not in any bank — it is 40 years of future earning power, worth well over a million dollars in present terms. That asset is dangerously concentrated: one employer, one industry, one skill set. Diversify it like a portfolio: keep skills current (SkillsFuture credits exist for a reason), keep your network alive outside your company, and let the emergency fund buy you the power to leave a bad employer without begging.</p>" +
+    "<p><b>3. Health risk.</b> One hospital stay can erase years of careful saving — which is why Chapter 3 put insurance before investing. You do not carry this risk; you <b>transfer</b> it, cheaply, while young premiums are low.</p>" +
+    "<p><b>4. Behavioural risk — the biggest one.</b> The scariest risk to your money has your face. Panic-selling in crashes, FOMO-buying whatever tripled last year, checking the portfolio daily until anxiety makes the decisions. Study after study finds ordinary investors underperform the very funds they own, purely from badly timed entries and exits. Your enemy is not the market. It is the untrained version of you inside it — and unlike the market, that one is trainable.</p>"
+  },
+
+  {t:'text', h:
+    "<h3>Diversification, and surviving FinTok</h3>" +
+    "<p><b>Never let one bullet kill the company.</b> One stock can go to zero — even beloved blue chips have. A global index fund holding thousands of companies across dozens of countries cannot go to zero without civilisation going with it. And note the home-bias trap: Singapore is a wonderful place to live but a tiny slice of world markets (well under 1%). Holding <i>only</i> SG stocks — or only US tech, for that matter — is concentration wearing a passport. Own the world; it is cheap to do now.</p>" +
+    "<div class='callout gold'><div class='ct'>THE FINTOK FILTER — 4 QUESTIONS BEFORE BELIEVING ANY MONEY CLAIM</div>" +
+    "<b>1. What is their incentive?</b> Selling a course, a “signal group”, or referral links? Their income is your attention, not your returns.<br>" +
+    "<b>2. Is the track record survivorship?</b> You see the trader who 10x’d; the thousand who blew up do not post. Winners showing up in your feed is selection, not evidence.<br>" +
+    "<b>3. Do they say “guaranteed”?</b> High return + “guaranteed” = walk away, every single time. Real guarantees in Singapore pay T-bill-ish rates and come from the government, not a guy with a rented Lamborghini.<br>" +
+    "<b>4. Past performance ≠ future results.</b> Even honest brilliance last year predicts little. Anyone who does not say this is either new or selling.</div>" +
+    "<p><b>Signal</b> sounds boring: long time horizons, audited or publicly verifiable data, admitted uncertainty, low fees. <b>Noise</b> sounds exciting: urgency (&ldquo;last chance!&rdquo;), secrecy (&ldquo;banks hate this&rdquo;), and screenshots of profit. Train your ear now, while the stakes are still small.</p>"
+  },
+
+  {t:'calc', kind:'risksim', logLabel:'Volatility intuition simulator'},
+
+  {t:'quiz',
+    q:'Four claims cross your feed this week. Which one is SIGNAL rather than noise?',
+    o:[
+      '“This guru’s method guarantees 20% per MONTH — DM to join the mentorship (3 slots left!)”',
+      '“A broad global equity ETF returned about 9% per year on average over the past 30 years, with several drops of 30–50% along the way — and past performance doesn’t guarantee the future”',
+      '“I turned S$5k into S$150k in six months — screenshot attached, course link in bio”',
+      '“Banks don’t want you to know this one crypto loophole”'
+    ],
+    a:1,
+    why:'The signal is the boring one: a long verifiable horizon, honesty about painful drawdowns, and an explicit disclaimer. “Guaranteed 20%/month” is mathematically absurd (it would conquer the world’s wealth within years), screenshots are unverifiable survivorship bait, and secrecy is a sales tactic. Boring, verifiable, humble — that is what truth sounds like in finance.'
+  },
+
+  {t:'quiz',
+    q:'Why does owning a global index fund of thousands of companies reduce risk versus one favourite stock, even though both can fall 40% in a crash?',
+    o:[
+      'It doesn’t — a 40% fall is a 40% fall either way',
+      'Index funds are protected from crashes by regulators',
+      'The single stock’s fall can be permanent (companies do go to zero); the diversified market’s fall has historically been temporary, because you own the recovery of the whole economy, not one firm’s fate',
+      'Global funds rise every single year'
+    ],
+    a:2,
+    why:'Diversification does not remove volatility — it removes SINGLE POINTS OF FAILURE. One company can vanish; the entire global market recovering has, so far, been the persistent pattern because you own human productivity broadly, not one management team’s decisions. Volatility survived is temporary; concentration gone wrong is forever.'
+  },
+
+  {t:'text', h:
+    "<h3>Write the crash plan while the sun is out</h3>" +
+    "<p>Sometime in your investing life — probably several times — markets will fall 30% or more, headlines will announce the end of the financial world, and the group chat will be selling. Airline pilots do not invent emergency procedures mid-emergency; they follow a checklist written in calm conditions. Your one-line checklist, written today: <b>&ldquo;When markets crash, I change nothing, keep my monthly investing running, and re-read my mission statement from Chapter 1.&rdquo;</b></p>" +
+    "<p>Better yet: a crash at 25 is a <i>discount</i>. You are a net <b>buyer</b> of investments for the next 30+ years — the same monthly S$500 buys more units when prices are down. The only people who should fear crashes are those selling soon, or those who never wrote a plan.</p>"
+  },
+
+  {t:'reflect',
+    label:'My personal risk register (v1.0)',
+    hint:'List your top 3 risks across the four categories — investment, career, health, behaviour — and one concrete mitigation for each. Example: “Behaviour: I know I panic — mitigation: automate investing, delete the trading app, review quarterly only.” Be specific enough that Future You can audit it.',
+    ph:'Risk 1: …  Mitigation: …\nRisk 2: …  Mitigation: …\nRisk 3: …  Mitigation: …',
+    rows:6
+  },
+
+  {t:'board',
+    intro:'Final board meeting of this module. The directors want to see a CFO who protects the downside, not one who promises the moon.',
+    qs:[
+      'For an investment you currently like, what specific evidence would change your mind? (If nothing would, that is a belief, not an analysis.)',
+      'Write your plan — now, while calm — for the next 30% market drop. What exactly will you do and not do?',
+      'Which of your four risks (investment, career, health, behaviour) is most under-insured today, and what is the first S$50-or-less step to fix it?'
+    ]
+  }
+
+]});
+
+</script>
+<script>
+/* ============================================================
+   CHAPTERS 5-8 — Becoming the CFO of Your Own Life
+   ============================================================ */
+
+/* ---------------- CHAPTER 5 ---------------- */
+
+CH.push({
+n:5,
+short:'Capital Deployment',
+kicker:'Chapter 5',
+title:'Investing: Capital Deployment',
+sub:'A CFO doesn’t let capital sit idle. This chapter is your tour of the instruments — what each one actually is, and what really happens behind the screen when you press Buy.',
+blocks:[
+
+{t:'text', h:
+'<p>Every company CFO faces the same question you now face: <b>where do we deploy our capital?</b> The menu looks intimidating, but there are really only a handful of instruments — everything else is packaging.</p>'+
+'<table><tr><th>Instrument</th><th>What it really is</th><th>What you should know</th></tr>'+
+'<tr><td><b>Stocks (equities)</b></td><td><b>Ownership.</b> A share is a tiny slice of a real business — its profits, its growth, its risks.</td><td>The engine of long-term returns, but individual companies can and do fail. Ownership of <i>one</i> business is concentrated risk.</td></tr>'+
+'<tr><td><b>Bonds</b></td><td><b>Lending.</b> You lend money to a government or company; they pay you interest and return the principal at maturity.</td><td>In Singapore you have two beautifully boring SGD options: <b>Singapore Savings Bonds (SSBs)</b> — government-backed, redeemable any month without penalty — and <b>T-bills</b>, short-term government paper sold at a discount. These are your “safe shelf”.</td></tr>'+
+'<tr><td><b>REITs</b></td><td><b>Property ownership by the slice.</b> Real Estate Investment Trusts own malls, offices, warehouses, hospitals — and pay most of their rental income out as dividends.</td><td>A signature of the SGX; Singapore is one of Asia’s biggest REIT markets. Income-friendly, but still equities — they fall in crashes too.</td></tr>'+
+'<tr><td><b>ETFs</b></td><td><b>A basket with a wrapper.</b> An Exchange-Traded Fund holds dozens to thousands of stocks or bonds and trades on an exchange like a single share. Most track an index.</td><td>One purchase = instant diversification at very low cost. This is why ETFs will do most of the heavy lifting in your plan.</td></tr>'+
+'<tr><td><b>Mutual funds / unit trusts</b></td><td>Also a basket — but usually <b>actively managed</b>, bought through banks or platforms rather than an exchange.</td><td>Typically much higher fees (management fees, sometimes sales charges). Higher fees must be earned back <i>every single year</i> just to break even with the index.</td></tr></table>'+
+'<div class="callout"><div class="ct">CFO LENS</div>Stocks are ownership. Bonds are lending. Everything else — REITs, ETFs, unit trusts — is a container holding some mix of those two things. When someone pitches you a product, your first question is always: <i>what’s inside the container, and what does the container cost?</i></div>'+
+'<div class="callout gold"><div class="ct">A GENTLE DISCLAIMER</div>This course is education, not financial advice. Products, rules and rates (SSB rates, T-bill yields, fund fees) change constantly — always verify current numbers on official sources like the MAS or SGX websites before acting.</div>'
+},
+
+{t:'text', h:
+'<p>Now the part almost nobody explains: <b>the plumbing.</b> Three different institutions are involved every time you invest, and confusing them causes most beginner anxiety.</p>'+
+'<ul>'+
+'<li><b>The broker</b> (IBKR, Moomoo, Tiger, a bank platform) — your <i>access point</i>. It takes your order and routes it to the market.</li>'+
+'<li><b>The exchange</b> (SGX, LSE, NYSE) — the <i>marketplace</i> where your buy order is matched with someone’s sell order.</li>'+
+'<li><b>The custodian</b> — the <i>vault</i>. A separate entity (or a segregated account) that actually holds your shares in safekeeping.</li></ul>'+
+'<p>When you buy an ETF: your order goes to the broker → the exchange matches it with a seller → a clearing house nets everything up → <b>settlement</b> happens one or two business days later (T+1 or T+2), when money and shares officially swap hands → your units sit with the custodian, recorded in your name or in a segregated client account.</p>'+
+'<div class="callout"><div class="ct">WHY THIS MATTERS</div>Because client assets are held in <b>segregated custody</b>, a broker going bankrupt does <i>not</i> mean your shares vanish. Your units are your property, held apart from the broker’s own money; in a collapse they are transferred to another broker or returned to you. What segregation does <i>not</i> protect you from is your investments falling in value — that risk is always yours.</div>'+
+'<p>One more nuance, kept simple: Singapore’s <b>SDIC</b> deposit insurance covers <i>bank deposits</i> (up to a limit per bank), not investments. For investments, your protection is the segregation of client assets plus regulatory oversight — a different mechanism, but a real one. Rules and limits evolve, so check MAS/SDIC pages for the current picture.</p>'
+},
+
+{t:'html', h:
+'<details class="steps"><summary>Walkthrough: the lifecycle of your first ETF purchase</summary><div class="inner">'+
+'<ol>'+
+'<li><b>You tap Buy.</b> In your broker app you enter the ticker, the number of units (or a dollar amount), and an order type — a <i>market order</i> (fill me now at the going price) or a <i>limit order</i> (fill me only at this price or better). For your first trade, a limit order near the current price is a calm choice.</li>'+
+'<li><b>The broker routes your order to the exchange.</b> Milliseconds later it joins the order book — a live queue of everyone wanting to buy and sell that ETF.</li>'+
+'<li><b>The exchange matches you with a seller.</b> Your buy meets someone’s sell at an agreed price. You’ll see “Filled” in the app. Congratulations — economically, the units are already yours.</li>'+
+'<li><b>Clearing and settlement.</b> Behind the scenes, a clearing house tallies who owes what, and on T+1 or T+2 (one or two business days later) cash and units officially change hands. This is why fresh proceeds sometimes show as “unsettled” for a day or two.</li>'+
+'<li><b>The units land in custody.</b> Your ETF units are recorded in a segregated client account with the custodian. They now sit safely apart from the broker’s own assets, quietly collecting the returns of hundreds of companies while you get on with your life.</li>'+
+'</ol></div></details>'
+},
+
+{t:'quiz',
+q:'Which of these instruments means you are LENDING money rather than owning something?',
+o:['A stock in DBS','A Singapore Savings Bond','Units in a REIT','An S&P 500 ETF'],
+a:1,
+why:'A bond — including an SSB — is a loan: you hand over money, receive interest, and get your principal back. Stocks, REITs and equity ETFs are all forms of ownership.'},
+
+{t:'quiz',
+q:'Which description best captures what an ETF is?',
+o:['A single fast-growing tech stock','A savings account with a higher interest rate','A basket of many securities that trades on an exchange like one share, usually tracking an index','A loan to the fund manager'],
+a:2,
+why:'An ETF is a wrapper: one purchase gives you a slice of dozens to thousands of underlying holdings, typically mirroring an index at very low cost.'},
+
+{t:'quiz',
+q:'Your broker goes bankrupt overnight. What happens to the ETF units you bought through it?',
+o:['They are gone — that’s the risk of investing','They become property of the broker’s creditors','They remain yours, because client assets are held in segregated custody, and are transferred or returned to you','SDIC pays you their market value in cash'],
+a:2,
+why:'Client assets sit in segregated custody, apart from the broker’s own balance sheet. A broker failure is a hassle, not a wipeout. (SDIC covers bank deposits, not investments — different mechanism.)'},
+
+{t:'calc', kind:'fees', logLabel:'Fee drag over time'},
+
+{t:'text', h:
+'<div class="callout gold"><div class="ct">READ THAT AGAIN</div>Same money, same market, same years. The only difference is the fee — and the difference at the end is often measured in tens or hundreds of thousands of dollars. Fees are the one part of investing you control <i>completely</i>. A CFO who ignores a cost that compounds for 30 years would be fired.</div>'
+},
+
+{t:'reflect',
+label:'Teach it back: what happens when you buy an ETF?',
+hint:'In your own words, trace the whole lifecycle: order → exchange → matching → settlement → custody. If you can explain it simply, you actually understand it — and you’ll never panic about “where my shares live” again.',
+ph:'When I tap Buy, my broker sends the order to…',
+rows:5},
+
+{t:'board', intro:'The board has two questions about your understanding of the instruments.', qs:[
+'Which instrument do you understand least right now — and what exactly will you read this week to fix that?',
+'Why might a “free” or “zero-commission” product turn out to be the most expensive thing you own? (Think: spreads, fund fees, and what the product nudges you to do.)'
+]},
+
+]});
+
+/* CALC: fee drag */
+CALCS['fees'] = function(id){
+  setTimeout(function(){ if(window.updfees){ window.updfees(id); } }, 60);
+  return ''+
+  '<p><b>The Fee-Drag Calculator.</b> Same monthly investment, same gross market return — three different expense ratios. Watch what the “small” percentages do over decades.</p>'+
+  '<div class="grid3">'+
+  '<div class="field"><label>Monthly investment (S$)</label><input class="num" type="number" id="'+id+'_fm" value="500" min="0" step="50" oninput="window.updfees(\''+id+'\')"></div>'+
+  '<div class="field"><label>Years invested</label><input class="num" type="number" id="'+id+'_fy" value="30" min="1" max="60" oninput="window.updfees(\''+id+'\')"></div>'+
+  '<div class="field"><label>Gross annual return (%)</label><input class="num" type="number" id="'+id+'_fr" value="6" min="0" max="15" step="0.5" oninput="window.updfees(\''+id+'\')"></div>'+
+  '</div>'+
+  '<div class="result">'+
+  '<div class="rrow"><span>Index ETF (0.07% p.a.) — final value</span><b id="'+id+'_fa">—</b></div>'+
+  '<div class="rrow"><span>Typical unit trust (1.5% p.a.) — final value</span><b id="'+id+'_fb">—</b></div>'+
+  '<div class="rrow"><span>ILP-style product (2.0% p.a.) — final value</span><b id="'+id+'_fc">—</b></div>'+
+  '<div class="rrow"><span>Extra cost of the unit trust vs the ETF</span><b id="'+id+'_fd">—</b></div>'+
+  '<div class="rrow"><span>Extra cost of the ILP-style product vs the ETF</span><b id="'+id+'_fe">—</b></div>'+
+  '</div>'+
+  '<p style="margin-top:8px">Lifetime fees can quietly consume <span class="bignum" id="'+id+'_ff">—</span> of your ending wealth. Illustration only — markets don’t return a smooth 6% — but the <i>relative</i> gap is the durable lesson.</p>';
+};
+
+window.updfees = function(id){
+  function gv(s,d){ var el=document.getElementById(id+s); if(!el){return d;} var v=parseFloat(el.value); return isNaN(v)?d:v; }
+  var m=gv('_fm',500), y=gv('_fy',30), r=gv('_fr',6);
+  if(m<0){m=0;} if(y<1){y=1;} if(y>60){y=60;}
+  function fv(netPct){
+    var i=netPct/100/12, n=Math.round(y*12);
+    if(Math.abs(i)<1e-9){ return m*n; }
+    return m*((Math.pow(1+i,n)-1)/i);
+  }
+  var a=fv(r-0.07), b=fv(r-1.5), c=fv(r-2.0);
+  if(a<0){a=0;} if(b<0){b=0;} if(c<0){c=0;}
+  var d=a-b, e=a-c;
+  var pct = a>0 ? Math.round((e/a)*100) : 0;
+  function put(s,txt){ var el=document.getElementById(id+s); if(el){ el.textContent=txt; } }
+  put('_fa', fmt(Math.round(a)));
+  put('_fb', fmt(Math.round(b)));
+  put('_fc', fmt(Math.round(c)));
+  put('_fd', fmt(Math.round(d)));
+  put('_fe', fmt(Math.round(e)));
+  put('_ff', 'up to '+pct+'%');
+  logCalc(id, 'Fee drag: '+fmt(m)+'/mth for '+y+'y at '+r+'% gross → ETF(0.07%): '+fmt(Math.round(a))+' | unit trust(1.5%): '+fmt(Math.round(b))+' | ILP-style(2%): '+fmt(Math.round(c))+' | fee cost vs ETF up to '+fmt(Math.round(e)));
+};
+
+/* ---------------- CHAPTER 6 ---------------- */
+
+CH.push({
+n:6,
+short:'Philosophy',
+kicker:'Chapter 6',
+title:'Investment Philosophy',
+sub:'Strategy before tactics. Before you buy anything, you need a written point of view — because the biggest risk to your portfolio has always been the person holding the phone.',
+blocks:[
+
+{t:'text', h:
+'<p>The first fork in the road: <b>active</b> (pick winners, time the market, pay managers to beat the index) versus <b>passive</b> (own the whole market cheaply and let compounding work).</p>'+
+'<p>This isn’t a matter of taste — it’s one of the most heavily studied questions in finance. The recurring finding, year after year in SPIVA-style scorecards, is blunt: <b>over long horizons, the large majority of actively managed funds underperform their benchmark index after fees</b> — over 15 years, typically well over 80% of them. Not because managers are foolish, but because:</p>'+
+'<ul>'+
+'<li><b>The market is the average.</b> Before costs, active investors collectively earn the market return. After costs, they collectively earn less. It’s arithmetic, not opinion.</li>'+
+'<li><b>Costs compound against you.</b> You saw this in Chapter 5 — a 1.5% fee isn’t a small number, it’s a 30-year headwind.</li>'+
+'<li><b>Winners don’t persist.</b> Last decade’s star fund is rarely next decade’s. Picking the future winner in advance is the hard part.</li></ul>'+
+'<p>And the cousin of stock-picking is <b>market timing</b> — waiting for the “right moment”. The evidence there is just as humbling: returns come in short, unpredictable bursts, and the best days tend to arrive in the middle of the scariest stretches. Hence the old line: <b>time in the market beats timing the market.</b> You’ll see the numbers in a moment.</p>'
+},
+
+{t:'text', h:
+'<p>Second pillar: know your own machinery. Behavioural finance catalogued the ways smart people sabotage good portfolios. Learn to name these four — naming a bias is half of defusing it:</p>'+
+'<table><tr><th>Bias</th><th>What it feels like</th><th>What it makes you do</th></tr>'+
+'<tr><td><b>Loss aversion</b></td><td>A S$500 loss hurts about twice as much as a S$500 gain feels good.</td><td>Panic-sell in crashes; avoid investing at all to avoid the pain.</td></tr>'+
+'<tr><td><b>Recency bias</b></td><td>“Whatever just happened will keep happening.”</td><td>Pile in after a rally, flee after a fall — buy high, sell low, on schedule.</td></tr>'+
+'<tr><td><b>Herding</b></td><td>“Everyone in the group chat is buying it.”</td><td>Chase whatever is loud right now; crowd into the top.</td></tr>'+
+'<tr><td><b>Overconfidence</b></td><td>“I can see what the market is missing.”</td><td>Trade too much, concentrate too much, mistake a bull market for skill.</td></tr></table>'+
+'<div class="callout"><div class="ct">THE ONE-LINER TO REMEMBER</div>“The stock market is a device for transferring money from the impatient to the patient.” Your entire edge as a small investor is that you can afford to be patient — no quarterly targets, no clients withdrawing at the bottom. Guard that edge; it’s the only one you have, and it’s a real one.</div>'
+},
+
+{t:'text', h:
+'<p>Your reading shelf — three short books that will teach you more than a finance degree’s worth of noise:</p>'+
+'<ul>'+
+'<li><b>The Psychology of Money — Morgan Housel.</b> Why behaviour beats intelligence in investing; the best book ever written on the “soft” side that decides everything.</li>'+
+'<li><b>The Simple Path to Wealth — JL Collins.</b> A father’s letters to his daughter: index funds, savings rate, and why simple beats clever. Written for exactly the person you are right now.</li>'+
+'<li><b>The Little Book of Common Sense Investing — John C. Bogle.</b> From the man who invented the index fund: the arithmetic of why low-cost indexing wins, in about 200 gentle pages.</li></ul>'+
+'<p>Read them in that order. One a month. That’s the whole syllabus.</p>'
+},
+
+{t:'quiz',
+q:'Over a 15-year horizon, roughly what fraction of actively managed equity funds have historically underperformed their benchmark index after fees (SPIVA-style scorecards)?',
+o:['About 10% — most managers beat the market','Around half — it’s a coin flip','The large majority — typically over 80%','None — active funds reliably win over long periods'],
+a:2,
+why:'Long-horizon SPIVA-style scorecards consistently show the large majority of active funds — often 80–90%+ over 15 years — trailing their index after fees. Costs plus the arithmetic of averages are hard to escape.'},
+
+{t:'quiz',
+q:'Markets fell 8% last month. Your friend sells everything, saying “it’s obviously going lower — look at the trend.” Which bias is doing the talking?',
+o:['Overconfidence','Recency bias (with loss aversion supplying the fear)','Herding','No bias — that’s rational analysis'],
+a:1,
+why:'Projecting the recent past into the future is recency bias; the urgency to escape the pain is loss aversion. Short-term direction is not predictable from last month’s move.'},
+
+{t:'calc', kind:'timing', logLabel:'Missing the best days'},
+
+{t:'reflect',
+label:'My investment philosophy — in five sentences',
+hint:'Cover: your passive vs active stance (and why), your time horizon, what you believe about costs, and one or two behaviour rules for yourself (e.g. “I do not sell in a crash”, “I don’t buy what I can’t explain”). Five sentences, no jargon.',
+ph:'I believe that…',
+rows:6},
+
+{t:'reflect',
+label:'Defend it: the strongest case AGAINST my philosophy',
+hint:'Steelman the other side. What is the single best argument against your approach (e.g. “indexing is a bubble”, “you could earn more picking stocks”, “a crash right before you need the money”)? Then write your honest response. If you can’t argue the other side, you don’t own your philosophy yet.',
+ph:'The strongest argument against my approach is… My honest response is…',
+rows:6},
+
+{t:'board', intro:'A philosophy that has never been cross-examined is just a mood. The board will now cross-examine.', qs:[
+'What specific evidence would change your mind about passive investing? (If the answer is “nothing”, that’s faith, not a philosophy.)',
+'Explain your philosophy so simply that a 15-year-old could repeat it back to you accurately. What would you say?'
+]},
+
+]});
+
+/* CALC: missing the best days (illustrative) */
+CALCS['timing'] = function(id){
+  setTimeout(function(){ if(window.updtiming){ window.updtiming(id); } }, 60);
+  return ''+
+  '<p><b>The cost of “waiting for the right moment” — an illustration.</b> Studies of major stock indices over ~20-year periods keep finding the same shape: a handful of the best days carry a huge share of the total return, and they tend to arrive during the scariest stretches — exactly when nervous money is sitting out. The figures below are an <b>illustration with typical study-shaped numbers</b>, not a prediction.</p>'+
+  '<div class="field" style="max-width:280px"><label>Starting amount (S$)</label><input class="num" type="number" id="'+id+'_ts" value="10000" min="0" step="1000" oninput="window.updtiming(\''+id+'\')"></div>'+
+  '<div class="result">'+
+  '<div class="rrow"><span>Stayed fully invested for 20 years (~4.0×)</span><b id="'+id+'_ta">—</b></div>'+
+  '<div id="'+id+'_ba" style="height:14px;background:currentColor;opacity:.85;border-radius:7px;width:100%;margin:4px 0 10px"></div>'+
+  '<div class="rrow"><span>Missed just the 10 best days (~2.0×)</span><b id="'+id+'_tb">—</b></div>'+
+  '<div id="'+id+'_bb" style="height:14px;background:currentColor;opacity:.55;border-radius:7px;width:50%;margin:4px 0 10px"></div>'+
+  '<div class="rrow"><span>Missed the 30 best days (~1.1×)</span><b id="'+id+'_tc">—</b></div>'+
+  '<div id="'+id+'_bc" style="height:14px;background:currentColor;opacity:.3;border-radius:7px;width:27%;margin:4px 0 2px"></div>'+
+  '</div>'+
+  '<p style="margin-top:8px">Ten days out of roughly 5,000 trading days — 0.2% of the time — and about <span class="bignum">half</span> the ending wealth is gone. That is the entire case for staying invested and automating, rather than darting in and out.</p>'+
+  '<p><i>Illustrative multipliers in the spirit of published “miss the best days” studies; actual historical figures vary by index and period.</i></p>';
+};
+
+window.updtiming = function(id){
+  var el=document.getElementById(id+'_ts');
+  var s=el?parseFloat(el.value):10000; if(isNaN(s)||s<0){ s=10000; }
+  var a=s*4.0, b=s*2.0, c=s*1.1;
+  function put(x,v){ var e2=document.getElementById(id+x); if(e2){ e2.textContent=fmt(Math.round(v)); } }
+  put('_ta',a); put('_tb',b); put('_tc',c);
+  logCalc(id, 'Best-days illustration on '+fmt(Math.round(s))+' over 20y: stayed in → '+fmt(Math.round(a))+' | missed 10 best days → '+fmt(Math.round(b))+' | missed 30 best days → '+fmt(Math.round(c))+' (illustrative)');
+};
+
+/* ---------------- CHAPTER 7 ---------------- */
+
+CH.push({
+n:7,
+short:'The Machine',
+kicker:'Chapter 7',
+title:'Building My Investment Machine',
+sub:'Philosophy becomes plumbing. In this chapter you choose your tools, wire up the automation, and place a first small trade — so that investing stops being a decision and becomes a system.',
+blocks:[
+
+{t:'text', h:
+'<p>First tool: the broker. For a young Singapore investor buying ETFs for the long haul, the shortlist usually looks like this. Treat the table as <b>typical considerations</b>, not gospel — platforms change their pricing and features often.</p>'+
+'<table><tr><th>Platform</th><th>Typical strengths</th><th>Watch-outs</th></tr>'+
+'<tr><td><b>Interactive Brokers (IBKR)</b></td><td>Direct access to the London Stock Exchange (key for Irish-domiciled ETFs), very low commissions and tight FX conversion, huge market range. The default choice discussed by many SG long-term index investors.</td><td>Interface feels like a cockpit at first; expect a learning curve. Worth it.</td></tr>'+
+'<tr><td><b>Moomoo</b></td><td>Polished app, easy onboarding, frequent promotions, good for SGX and US markets.</td><td>Historically limited/awkward LSE access; the app’s energy nudges you toward <i>trading</i>, which is not your job.</td></tr>'+
+'<tr><td><b>Tiger Brokers</b></td><td>Similar profile to Moomoo — friendly app, low headline costs, decent market coverage.</td><td>Same caveats: check LSE access and total cost including FX, and resist the gamified buttons.</td></tr>'+
+'<tr><td><b>Local bank platforms</b></td><td>Familiar brand, everything under one roof, some offer CDP-linked SGX custody.</td><td>Often meaningfully higher commissions and FX spreads; convenience is rarely free.</td></tr></table>'+
+'<p>Why does <b>LSE access</b> keep coming up? Because the ETFs most tax-efficient for Singaporeans live there — that’s the next section.</p>'+
+'<div class="callout gold"><div class="ct">EDUCATION, NOT ADVICE</div>None of this is a recommendation, and fees, promotions and features change frequently — commissions on these platforms typically run from about a dollar to a few dollars per trade, but <b>verify current pricing and terms on each broker’s official site</b> before opening anything.</div>'
+},
+
+{t:'text', h:
+'<p>Here is the single most valuable piece of Singapore-specific knowledge in this course: <b>where your ETF is domiciled matters more than which app you buy it on.</b></p>'+
+'<ul>'+
+'<li><b>US-listed ETFs</b> (bought on NYSE/Nasdaq): as a Singapore tax resident you suffer <b>30% US withholding tax on every dividend</b> — Singapore has no tax treaty with the US. Worse, US-situated assets above a modest threshold can be exposed to <b>US estate tax</b> of up to roughly 40% if anything happens to you. Grim to think about at 23, but a real design flaw.</li>'+
+'<li><b>Irish-domiciled UCITS ETFs</b> (typically listed on the London Stock Exchange, often traded in USD): Ireland’s tax treaty with the US means the fund suffers only <b>15% withholding</b> on US dividends internally, and Ireland charges you nothing on top. No US estate-tax exposure. Same underlying companies — roughly half the dividend tax leak and none of the estate-tax risk.</li></ul>'+
+'<p>Two more terms you’ll meet on the fund page:</p>'+
+'<ul>'+
+'<li><b>Accumulating (Acc)</b> share classes automatically reinvest dividends inside the fund — ideal for a long-term compounder in Singapore, where there’s no tax on those gains and nothing for you to remember to reinvest.</li>'+
+'<li><b>Distributing (Dist)</b> classes pay dividends out as cash — useful later in life when you want income.</li></ul>'+
+'<p>Popular examples people discuss in this space are tickers like <b>VWRA</b> (all-world, accumulating) and <b>IWDA</b> (developed world, accumulating) — mentioned here generically so you recognise the conversation, not as recommendations. <b>Verify current details, fees and fund structure on the provider’s official factsheet before buying anything.</b></p>'
+},
+
+{t:'text', h:
+'<p>Three last pieces of plumbing:</p>'+
+'<ul>'+
+'<li><b>Currency conversion.</b> Your salary is SGD; LSE-listed UCITS ETFs typically trade in USD (some in GBP). You’ll convert SGD→USD inside your broker before buying. The visible commission is small — the invisible <b>FX spread</b> is where sloppy platforms make their money. Favour brokers with near-interbank conversion, and convert deliberately rather than letting an app auto-convert at a padded rate.</li>'+
+'<li><b>Automation.</b> Set a standing instruction from your bank to your broker a day or two after payday, and — where available — a recurring buy for your chosen ETF. If your broker lacks recurring buys for LSE, a 10-minute manual buy on a fixed calendar day works fine. The point is that the transfer is automatic, so investing never depends on that month’s mood.</li>'+
+'<li><b>Rebalancing.</b> Once a year (or when an asset drifts more than ~5 percentage points from target), nudge the portfolio back to your target mix. Best trick at your stage: <b>rebalance with new money</b> — direct each month’s contribution toward whatever is underweight. No selling, no fuss, no tax questions.</li></ul>'
+},
+
+{t:'calc', kind:'plan', logLabel:'Monthly capital allocation plan'},
+
+{t:'task',
+label:'BUILD YOUR SHEET — the “Portfolio” tab',
+intro:'<p>Open your Google Sheet and add a tab named <b>Portfolio</b>. This becomes your trade log and allocation monitor — the CFO’s asset register.</p>',
+items:[
+{txt:'Create the trade log: row 1 headers A–H → Date, Action, Ticker/Fund, Units, Price, Currency, Total, Notes.', sub:'In G2 put the formula =D2*E2 (Units × Price) and copy it down. Log every buy, sell and dividend — one row each. Your first entries will feel ceremonial. Good. They should.'},
+{txt:'Add a holdings summary block starting around row 20: headers → Holding, Units Held, Current Value, Actual %, Target %, Rebalance Gap.', sub:'Example: if values sit in C21:C24, then Actual % in D21 is =C21/SUM(C$21:C$24), Target % in E21 is your chosen number (e.g. 80% global equities / 20% safe assets), and Rebalance Gap in F21 is =E21-D21. A positive gap means “feed this one with next month’s money.”'},
+{txt:'Add a “last reviewed” cell.', sub:'One cell, e.g. H20: “Last reviewed: [date]”. Future-you will thank you when checking whether the annual review actually happened.'}
+]},
+
+{t:'task',
+label:'IMPLEMENTATION — from reading about investing to being an investor',
+intro:'<p>Everything so far has been thinking. This checklist is doing. Take it one item a week if you like — but take it.</p>',
+items:[
+{txt:'Choose your broker and open the account.', sub:'Documents typically needed: NRIC or passport, proof of address (bank/phone statement or SingPass MyInfo does most of it), and sometimes an income/employment declaration — students can usually declare student status or part-time income. Approval commonly takes a few hours to a few days.'},
+{txt:'Fund the account with a small first transfer.', sub:'Transfer something modest — say S$300–500 — via the broker’s stated funding method. Watch it arrive. You now know the pipe works.'},
+{txt:'Place your first small trade.', sub:'Convert currency if needed, then buy one or a few units of your chosen ETF with a limit order. Your first trade is a tuition fee — keep it small. The goal is not returns; it’s that the process becomes boring.'},
+{txt:'Set up the monthly automation.', sub:'Standing instruction from your salary account to the broker 1–2 days after payday, plus a recurring buy (or a fixed “buy day” in your calendar). Automation is the machine; you are only the supervisor.'},
+{txt:'Diarise the annual review.', sub:'One calendar event, one hour, once a year (birthday month works well): check allocation vs target, rebalance with new money if needed, update the sheet, read your IPS (coming in Chapter 8). Then close the laptop.'}
+]},
+
+{t:'quiz',
+q:'You’re choosing between the same world index ETF listed in the US and an Irish-domiciled version on the LSE. For a Singapore investor, the Irish version is usually preferred because…',
+o:['Irish funds are guaranteed by the EU','It suffers 15% withholding on US dividends (vs 30% for you in a US-listed fund) and avoids US estate-tax exposure','LSE trading hours suit Singapore better','Irish ETFs never fall in value'],
+a:1,
+why:'Ireland’s tax treaty halves the dividend withholding inside the fund, and holding a non-US-situated asset sidesteps US estate tax. Same companies inside — less tax leaking out.'},
+
+{t:'quiz',
+q:'Your target is 80% equities / 20% safe assets. After a strong year you’re at 88/12. As someone investing monthly, the most practical first move is…',
+o:['Sell 8% of equities immediately — rules are rules','Do nothing; drift is fine forever','Direct the next months’ contributions into the safe-asset side until you’re back near 80/20','Stop investing until a crash fixes the ratio'],
+a:2,
+why:'Rebalancing with new money restores the target without selling or overtrading. Selling is the tool of last resort when contributions alone can’t close the gap.'},
+
+{t:'reflect',
+label:'My automation plan',
+hint:'Name it all: which broker and why; what day of the month money moves; what exactly you buy (fund, share class); how much; and your rebalancing rule (annual date or drift threshold, rebalance-with-new-money first). If a friend read this, could she execute your plan without asking you anything?',
+ph:'Broker: … | Funding day: … | I buy: … | Amount: … | Rebalancing rule: …',
+rows:6},
+
+{t:'board', intro:'The machine is designed. Before it’s switched on, the board wants three answers on the record.', qs:[
+'Why this broker and not the alternatives? Give the actual reasons, not the marketing.',
+'Your income drops for three months — internship gap, job change, family emergency. What exactly happens to the machine, and in what order do you cut?',
+'What will you NOT do, no matter what the group chats, TikToks or headlines say? Write the list now, while you’re calm.'
+]},
+
+]});
+
+/* CALC: monthly plan builder */
+CALCS['plan'] = function(id){
+  setTimeout(function(){ if(window.updplan){ window.updplan(id); } }, 60);
+  return ''+
+  '<p><b>The Monthly Plan Builder.</b> Take your post-graduation disposable income (after rent, food, transport, family contributions) and split it three ways. Suggested framework: <b>Invest 50–70%</b> · <b>Lifestyle goals 20–30%</b> · <b>Cash reserve 10–20%</b>.</p>'+
+  '<div class="field" style="max-width:300px"><label>Monthly disposable income (S$)</label><input class="num" type="number" id="'+id+'_pi" value="1650" min="0" step="50" oninput="window.updplan(\''+id+'\')"></div>'+
+  '<div class="grid3">'+
+  '<div class="field"><label>Invest — <b id="'+id+'_pl1">60</b>%</label><input type="range" id="'+id+'_p1" value="60" min="0" max="100" step="5" oninput="window.updplan(\''+id+'\')"></div>'+
+  '<div class="field"><label>Lifestyle goals — <b id="'+id+'_pl2">25</b>%</label><input type="range" id="'+id+'_p2" value="25" min="0" max="100" step="5" oninput="window.updplan(\''+id+'\')"></div>'+
+  '<div class="field"><label>Cash reserve — <b id="'+id+'_pl3">15</b>%</label><input type="range" id="'+id+'_p3" value="15" min="0" max="100" step="5" oninput="window.updplan(\''+id+'\')"></div>'+
+  '</div>'+
+  '<div class="result">'+
+  '<div class="rrow"><span>Invest (monthly)</span><b id="'+id+'_pa">—</b></div>'+
+  '<div class="rrow"><span>Lifestyle goals (monthly)</span><b id="'+id+'_pb">—</b></div>'+
+  '<div class="rrow"><span>Cash reserve (monthly)</span><b id="'+id+'_pc">—</b></div>'+
+  '<div class="rrow"><span>Framework check</span><b id="'+id+'_pw">—</b></div>'+
+  '</div>'+
+  '<p style="margin:10px 0 4px"><b>If you invest that amount monthly at 6% p.a.:</b></p>'+
+  '<div class="result">'+
+  '<div class="rrow"><span>After 10 years</span><b id="'+id+'_p10">—</b></div>'+
+  '<div class="rrow"><span>After 20 years</span><b id="'+id+'_p20">—</b></div>'+
+  '<div class="rrow"><span>After 30 years</span><b id="'+id+'_p30">—</b></div>'+
+  '</div>';
+};
+
+window.updplan = function(id){
+  function gv(s,d){ var el=document.getElementById(id+s); if(!el){return d;} var v=parseFloat(el.value); return isNaN(v)?d:v; }
+  function put(s,txt){ var el=document.getElementById(id+s); if(el){ el.textContent=txt; } }
+  var inc=gv('_pi',1650); if(inc<0){inc=0;}
+  var p1=gv('_p1',60), p2=gv('_p2',25), p3=gv('_p3',15);
+  put('_pl1', String(p1)); put('_pl2', String(p2)); put('_pl3', String(p3));
+  var a=inc*p1/100, b=inc*p2/100, c=inc*p3/100;
+  put('_pa', fmt(Math.round(a)));
+  put('_pb', fmt(Math.round(b)));
+  put('_pc', fmt(Math.round(c)));
+  var total=p1+p2+p3, msgs=[];
+  if(total!==100){ msgs.push('splits total '+total+'% — nudge them to 100%'); }
+  if(p1<50){ msgs.push('invest below 50% — fine short-term, but check what’s crowding it out'); }
+  if(p1>70){ msgs.push('invest above 70% — ambitious; make sure lifestyle isn’t so tight the plan snaps'); }
+  if(p2<20){ msgs.push('lifestyle under 20% — plans you can’t enjoy get abandoned'); }
+  if(p2>30){ msgs.push('lifestyle above 30% — future-you is quietly paying for this'); }
+  if(p3<10){ msgs.push('reserve under 10% — thin buffer'); }
+  if(p3>20){ msgs.push('reserve above 20% — once the emergency fund is full, idle cash is a sleeping employee'); }
+  put('_pw', msgs.length ? '⚠ '+msgs.join(' · ') : '✓ Inside the suggested framework — balanced and sustainable');
+  function fv(m,y){ var i=0.06/12, n=y*12; return m*((Math.pow(1+i,n)-1)/i); }
+  put('_p10', fmt(Math.round(fv(a,10))));
+  put('_p20', fmt(Math.round(fv(a,20))));
+  put('_p30', fmt(Math.round(fv(a,30))));
+  logCalc(id, 'Monthly plan on '+fmt(Math.round(inc))+': invest '+p1+'% ('+fmt(Math.round(a))+'), lifestyle '+p2+'% ('+fmt(Math.round(b))+'), reserve '+p3+'% ('+fmt(Math.round(c))+') → invest grows to ~'+fmt(Math.round(fv(a,30)))+' in 30y at 6%');
+};
+
+/* ---------------- CHAPTER 8 ---------------- */
+
+CH.push({
+n:8,
+short:'Board Presentation',
+kicker:'Chapter 8',
+title:'The Board Presentation',
+sub:'The capstone. Today you stand up in front of the board — every version of you that will ever depend on these decisions — and present the complete strategy.',
+blocks:[
+
+{t:'text', h:
+'<p>Look back at what you’ve produced across seven chapters: a balance sheet, a cash-flow system, an emergency fund plan, an understanding of every major instrument, a written philosophy, and a fully specified investment machine with automation and rebalancing rules.</p>'+
+'<p>Scattered across chapters, those are notes. Assembled in one place, they become something with a proper name: your <b>Investment Policy Statement (IPS)</b> — the single document that defines how your capital is managed and, more importantly, <b>protects future-you from emotional decisions</b>.</p>'+
+'<p>Here’s the truth this whole course has been building toward: the version of you writing this today — calm, informed, unhurried — is the best decision-maker you will ever have access to. The version of you watching a portfolio drop 40% in a crash, or watching friends get rich on something absurd, is not. The IPS is how today-you outvotes that-day-you.</p>'
+},
+
+{t:'text', h:
+'<p>An IPS is not a homework invention — it’s standard practice at the top of the profession. Pension funds, sovereign wealth funds and endowments managing billions all operate under one: a written statement of objectives, allocation targets, permitted investments, rebalancing rules and review schedule. Fund managers are contractually bound by it precisely <i>so that no single person’s mood on a bad Tuesday can move billions.</i></p>'+
+'<div class="callout"><div class="ct">WHY PROFESSIONALS SWEAR BY IT</div>Not because they lack discipline — because they know that <b>nobody</b> has discipline at the moment it’s most needed. The IPS moves the decision from the worst possible moment (mid-crisis) to the best possible moment (right now). You are about to give yourself the same protection, in seven short sections. Write each one below — every section syncs to your Google Sheet as its own row, so together they form the actual document.</div>'
+},
+
+{t:'reflect',
+label:'IPS §1 — Why I invest',
+hint:'Two or three sentences of purpose. Look back at your Chapter 1 reflections on what money is for and your Chapter 6 philosophy. Not “to be rich” — what does the money buy? Freedom to choose work? Security for family? Options at 40?',
+ph:'I invest because…',
+rows:4},
+
+{t:'reflect',
+label:'IPS §2 — Time horizon & goals',
+hint:'From your Chapter 3 goal-setting: short-term goals (1–3y, cash/SSBs), medium (3–10y), and the long game (10y+ → equities). State the horizon for your core portfolio explicitly — e.g. “this money is untouchable for 20+ years.”',
+ph:'My core portfolio horizon is… My goals by timeframe are…',
+rows:5},
+
+{t:'reflect',
+label:'IPS §3 — Asset allocation & what I buy',
+hint:'Your target mix (e.g. 80% global equities via an Irish-domiciled accumulating ETF, 20% SGD safe assets via SSBs/T-bills) and the specific instruments from Chapter 7. Include the domicile logic in one line so future-you remembers WHY.',
+ph:'Target allocation: …% in … and …% in … I buy these because…',
+rows:5},
+
+{t:'reflect',
+label:'IPS §4 — Monthly investment plan',
+hint:'Straight from your Chapter 7 plan builder and automation plan: how much per month, what percentage of disposable income, which day money moves, what gets bought. Numbers, not vibes.',
+ph:'Every month, S$… moves on the …th to … and buys…',
+rows:4},
+
+{t:'reflect',
+label:'IPS §5 — Rebalancing rules',
+hint:'Your Chapter 7 rule, stated so precisely a stranger could execute it: review date (annual) and/or drift threshold (e.g. ±5 percentage points), and the order of operations — new money first, selling only if contributions can’t close the gap.',
+ph:'I review allocation every… I rebalance when… I rebalance by…',
+rows:4},
+
+{t:'reflect',
+label:'IPS §6 — Things I will NOT do',
+hint:'The crisis clause — the most important section. Draw from your Chapter 6 bias work and Chapter 7 board answers. Examples: “I will not sell because the market fell.” “I will not buy anything I can’t explain in two sentences.” “I will not act on any investment idea the same day I hear it.” Make each line absolute.',
+ph:'I will not… I will not… I will not…',
+rows:6},
+
+{t:'reflect',
+label:'IPS §7 — Annual review process',
+hint:'When (a fixed month), what you check (allocation vs target, fees, savings rate, goals still current), what may be changed (contribution amounts, targets after life events) — and the rule that the IPS itself can only be amended at a scheduled review, never mid-panic.',
+ph:'Every year in [month], I will…',
+rows:5},
+
+{t:'task',
+label:'BUILD YOUR SHEET — the final tab: “CFO Dashboard”',
+intro:'<p>Every CFO reports to the board with a KPI dashboard. Yours is one tab that pulls everything together — the cockpit you’ll glance at each month for the next few decades.</p>',
+items:[
+{txt:'Create a tab named CFO Dashboard. Column A = KPI names, then one column per month (B = Jul 2026, C = Aug 2026, …).', sub:'Rows: Net Worth · Emergency Fund (months) · Investable Assets · Savings Rate % · Monthly Investment · Portfolio Allocation vs Target · Investment Fees % · Passive Income · Months Since Last Emotional Trade.'},
+{txt:'Wire the formulas to your other tabs instead of retyping numbers.', sub:'Examples: Net Worth B2 = =\'Balance Sheet\'!B14 (your net worth cell). Emergency fund months B3 = =\'Balance Sheet\'!B5/\'Cash Flow\'!B20 (cash ÷ monthly essential expenses). Allocation gap B7 = =\'Portfolio\'!F21 (your rebalance-gap cell). Adjust cell references to match your actual layout — the point is that the dashboard reads, never retypes.'},
+{txt:'Add the strangest and best KPI: “Months Since Last Emotional Trade.”', sub:'Start it at 0 and add 1 each month you follow the IPS. Any panic-sell or hype-buy resets it to 0. Protect this streak like a gym streak — it measures the only skill that actually compounds.'},
+{txt:'Schedule the board meeting: first Sunday of every month, 30 minutes, recurring calendar event titled “Board Meeting — CFO of My Life.”', sub:'Agenda: update the month’s column (10 min), glance at trends (10 min), read IPS §6 aloud if markets are dramatic (2 min), then close the laptop and go enjoy your Sunday (8 min, mandatory).'}
+]},
+
+{t:'quiz',
+q:'What is the primary purpose of an Investment Policy Statement?',
+o:['To impress a bank when applying for products','To predict which investments will perform best next year','To lock in today’s calm, evidence-based decisions so future emotional moments can’t override them','To satisfy a legal requirement for retail investors in Singapore'],
+a:2,
+why:'An IPS is a pre-commitment device. It moves decisions from the worst moment (mid-panic or mid-euphoria) to the best moment (now, when you’re calm) — the same reason institutions managing billions insist on one.'},
+
+{t:'board', intro:'The final board meeting. Four questions — answer them out loud if you can. This is the presentation everything has been building toward.', qs:[
+'Why is this YOUR strategy and not just someone else’s you copied? Point to the choices that reflect your goals, your income, your temperament.',
+'Which of your assumptions could be wrong? Returns, income growth, your own discipline — name the fragile ones honestly.',
+'What evidence would change your mind — and what noise are you pre-committing to ignore?',
+'Markets fall 50% tomorrow morning. Read your IPS §6 aloud, right now. What do you do — and what do you refuse to do?'
+]},
+
+{t:'text', h:
+'<p>And that’s the presentation. The board — every future version of you — votes to approve.</p>'+
+'<p>Eight chapters ago, money was something that happened <i>to</i> you: it arrived, it vanished, it worried you at 2am. Now you have a balance sheet, a cash-flow engine, a reserve, a philosophy you can defend, a machine that invests while you sleep, and a written constitution that protects it all from your worst days. That is not “being good with money.” That is <b>running a company</b> — and the company is your life.</p>'+
+'<p>You’re no longer a student of money. You’re the CFO. The Google Sheet is your boardroom; the first Sunday of each month is the job. Thirty minutes, a cup of tea, update the columns, read the numbers, keep the streak alive. Do that quietly for a couple of decades and the compounding — of money, and of the discipline itself — does the rest.</p>'+
+'<div class="callout gold"><div class="ct">ONE LAST ACTION</div>Click <b>“Send to my Google Sheet”</b> one final time so every IPS section and reflection from this course lands in your sheet — then open the CFO Dashboard and put the first month’s numbers in column B. The course ends here. The board meetings don’t.</div>'+
+'<p>It has been a privilege to sit in on your first board meetings. Now go run the company. 🎓</p>'
+},
+
+]});
+
+</script>
+<script>boot();</script>
+</body>
+</html>
